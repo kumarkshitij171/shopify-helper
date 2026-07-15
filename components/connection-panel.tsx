@@ -5,6 +5,18 @@ import { useMemo, useState } from "react";
 import { AVAILABLE_SCOPES } from "@/lib/shopify/constants";
 import { useConnection } from "@/app/providers";
 import Spinner from "@/components/spinner";
+import { Icon } from "@/components/ui";
+
+const inputClass =
+  "h-11 w-full rounded-xl border border-black/10 bg-white px-3.5 text-sm text-black outline-none transition-colors placeholder:text-zinc-400 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-50";
+
+const primaryBtn =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60";
+
+const fieldLabel = "text-xs font-medium text-zinc-600 dark:text-zinc-300";
+
+const codeClass =
+  "rounded bg-black/5 px-1 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-white/10 dark:text-zinc-200";
 
 type RevealedPayload = {
   shop: string;
@@ -206,238 +218,338 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50">
+      <header className="flex flex-col gap-1.5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-600 dark:text-emerald-400">
+          Marketplace
+        </span>
+        <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
           Connection
         </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Sign in with Google, choose scopes, and connect a Shopify store.
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          {!session
+            ? "Sign in with Google to connect a Shopify store."
+            : !token
+              ? "Choose your scopes and connect a Shopify store."
+              : "Manage your connected store, granted scopes, and token."}
         </p>
-      </div>
+      </header>
 
       {authError === "email_not_allowed" && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
-          This Google account is not allowed. Ask an admin to add your email to
-          ALLOWED_EMAILS.
+        <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/[0.07] px-4 py-3 text-sm text-red-600 dark:text-red-400">
+          <span className="mt-0.5 shrink-0">
+            <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></>} size={16} />
+          </span>
+          <span>
+            This Google account is not allowed. Ask an admin to add your email
+            to <code className={codeClass}>ALLOWED_EMAILS</code>.
+          </span>
         </div>
       )}
 
       {!session && (
-        <div className="rounded-xl border border-black/8 dark:border-white/15 p-6 flex flex-col gap-4 bg-white dark:bg-black">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Sign in to connect a Shopify store.
-          </p>
-          <a
-            href="/api/auth/google"
-            className="h-11 inline-flex items-center justify-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
-          >
-            Sign in with Google
-          </a>
+        <div className="rounded-3xl border border-black/8 bg-white dark:border-white/12 dark:bg-zinc-950">
+          <div className="flex flex-col gap-7 p-8 sm:p-10">
+            <div className="flex flex-col gap-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/shopify.webp"
+                alt="Shopify"
+                className="h-14 w-14 object-contain"
+              />
+              <div className="flex max-w-lg flex-col gap-2.5">
+                <h2 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl dark:text-zinc-50">
+                  Connect your Shopify store
+                </h2>
+                <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  Link a store to browse its products, customers, orders, and
+                  carts in one place. Credentials are encrypted at rest and
+                  never leave your vault.
+                </p>
+              </div>
+              <a
+                href="/api/auth/google"
+                className="inline-flex h-11 w-fit items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-6 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:bg-zinc-50 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+                  <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84Z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
+                </svg>
+                Continue with Google
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-black/6 pt-6 sm:grid-cols-3 dark:border-white/8">
+              {[
+                {
+                  title: "Encrypted vault",
+                  desc: "Tokens stored with AES-256-GCM",
+                  path: <><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
+                },
+                {
+                  title: "Read-only by default",
+                  desc: "Least-privilege scopes preselected",
+                  path: <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></>,
+                },
+                {
+                  title: "Two ways to connect",
+                  desc: "Full OAuth or paste a token",
+                  path: <><line x1="6" x2="6" y1="3" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" /></>,
+                },
+              ].map((f) => (
+                <div
+                  key={f.title}
+                  className="flex flex-col gap-1.5 rounded-2xl border border-black/6 bg-zinc-50/70 p-4 dark:border-white/8 dark:bg-white/[0.03]"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                    <Icon path={f.path} size={16} />
+                  </span>
+                  <span className="mt-1 text-sm font-medium text-black dark:text-zinc-50">
+                    {f.title}
+                  </span>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {f.desc}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
       {session && !token && (
-        <div className="rounded-xl border border-black/8 dark:border-white/15 p-6 flex flex-col gap-4 bg-white dark:bg-black">
-          <div className="flex gap-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 p-1">
-            {(
-              [
-                { key: "oauth", label: "Connect with Shopify" },
-                { key: "payload", label: "Provide tokens" },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setMode(t.key)}
-                className={`flex-1 h-9 rounded-md text-sm font-medium transition-colors ${
-                  mode === t.key
-                    ? "bg-white dark:bg-black text-black dark:text-zinc-50 shadow-sm"
-                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {mode === "oauth" && (
-            <>
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Shop URL
-                </span>
-            <input
-              type="text"
-              value={shop}
-              onChange={(e) => setShop(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && connect()}
-              placeholder="my-store.myshopify.com"
-              className="h-11 rounded-lg border border-black/12 dark:border-white/18 bg-transparent px-3 text-sm outline-none focus:border-zinc-500 dark:focus:border-zinc-400"
-            />
-          </label>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Scopes
-            </span>
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setScopeOpen((o) => !o)}
-                className="h-11 w-full rounded-lg border border-black/12 dark:border-white/18 bg-transparent px-3 text-sm text-left flex items-center justify-between"
-              >
-                <span>{scopeSummary}</span>
-                <span className="text-zinc-400">{scopeOpen ? "▲" : "▼"}</span>
-              </button>
-              {scopeOpen && (
-                <div className="absolute z-20 mt-1 w-full rounded-lg border border-black/12 dark:border-white/18 bg-white dark:bg-zinc-950 shadow-lg max-h-72 overflow-y-auto p-1">
-                  {AVAILABLE_SCOPES.map((s) => (
-                    <label
-                      key={s.value}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(s.value)}
-                        onChange={() => toggleScope(s.value)}
-                      />
-                      <span className="text-zinc-800 dark:text-zinc-200">
-                        {s.label}
-                      </span>
-                      <code className="ml-auto text-xs text-zinc-400">
-                        {s.value}
-                      </code>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <button
-            onClick={connect}
-            disabled={connecting}
-            className="h-11 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] disabled:opacity-60 inline-flex items-center justify-center gap-2"
-          >
-            {connecting && (
-              <svg
-                className="animate-spin"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeOpacity="0.3"
-                  strokeWidth="4"
-                />
-                <path
-                  d="M12 2a10 10 0 0 1 10 10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
-                {connecting ? "Connecting…" : "Connect"}
-              </button>
-            </>
-          )}
-
-          {mode === "payload" && (
-            <>
-              <div className="flex gap-4 text-sm">
-                {(
-                  [
-                    { key: "json", label: "Paste JSON" },
-                    { key: "fields", label: "Enter manually" },
-                  ] as const
-                ).map((t) => (
-                  <label
-                    key={t.key}
-                    className="flex items-center gap-1.5 cursor-pointer text-zinc-700 dark:text-zinc-300"
-                  >
-                    <input
-                      type="radio"
-                      name="payloadInput"
-                      checked={payloadInput === t.key}
-                      onChange={() => setPayloadInput(t.key)}
-                    />
-                    {t.label}
-                  </label>
-                ))}
-              </div>
-
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex flex-col gap-5 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-base font-semibold text-black dark:text-zinc-50">
+                Connect a store
+              </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Only <code>shop</code> and <code>access_token</code> are required.
-                Custom/dev apps don&apos;t issue a refresh token or expiry — leave
-                those blank.
+                Choose how you want to link your Shopify store.
               </p>
+            </div>
 
-              {payloadInput === "json" ? (
+            <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+              {(
+                [
+                  { key: "oauth", label: "Connect with Shopify" },
+                  { key: "payload", label: "Provide tokens" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setMode(t.key)}
+                  className={`h-9 flex-1 rounded-full text-sm font-medium transition-colors ${
+                    mode === t.key
+                      ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
+                      : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {mode === "oauth" && (
+              <>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Token payload (JSON)
-                  </span>
-                  <textarea
-                    value={payloadText}
-                    onChange={(e) => setPayloadText(e.target.value)}
-                    rows={9}
-                    spellCheck={false}
-                    placeholder={`{\n  "shop": "my-store.myshopify.com",\n  "access_token": "shpat_...",\n  "expires_at": 1783944869,\n  "refresh_token": "shprt_...",\n  "refresh_token_expires_at": 1791717269\n}`}
-                    className="rounded-lg border border-black/12 dark:border-white/18 bg-transparent px-3 py-2 font-mono text-xs outline-none focus:border-zinc-500 dark:focus:border-zinc-400"
-                  />
+                  <span className={fieldLabel}>Shop URL</span>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">
+                      <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>} size={16} />
+                    </span>
+                    <input
+                      type="text"
+                      value={shop}
+                      onChange={(e) => setShop(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && connect()}
+                      placeholder="my-store.myshopify.com"
+                      className={`${inputClass} pl-9`}
+                    />
+                  </div>
                 </label>
-              ) : (
-                <div className="flex flex-col gap-3">
+
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={fieldLabel}>Scopes</span>
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          { label: "Read-only", value: DEFAULT_SELECTED },
+                          { label: "All", value: AVAILABLE_SCOPES.map((s) => s.value) },
+                          { label: "None", value: [] as string[] },
+                        ] as const
+                      ).map((q) => (
+                        <button
+                          key={q.label}
+                          type="button"
+                          onClick={() => setSelected([...q.value])}
+                          className="rounded-full px-2 py-0.5 text-[11px] font-medium text-zinc-500 transition-colors hover:bg-black/5 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                        >
+                          {q.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setScopeOpen((o) => !o)}
+                      className={`${inputClass} flex items-center justify-between text-left`}
+                    >
+                      <span
+                        className={
+                          selected.length === 0
+                            ? "text-zinc-400"
+                            : "text-black dark:text-zinc-50"
+                        }
+                      >
+                        {scopeSummary}
+                      </span>
+                      <span
+                        className={`text-zinc-400 transition-transform ${scopeOpen ? "rotate-180" : ""}`}
+                      >
+                        <Icon path={<path d="m6 9 6 6 6-6" />} size={16} />
+                      </span>
+                    </button>
+                    {scopeOpen && (
+                      <div className="absolute z-30 mt-1.5 max-h-72 w-full overflow-y-auto rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-zinc-900">
+                        {AVAILABLE_SCOPES.map((s) => {
+                          const on = selected.includes(s.value);
+                          return (
+                            <label
+                              key={s.value}
+                              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={() => toggleScope(s.value)}
+                                className="h-4 w-4 accent-emerald-500"
+                              />
+                              <span className="text-zinc-800 dark:text-zinc-200">
+                                {s.label}
+                              </span>
+                              <code className={`ml-auto ${codeClass}`}>
+                                {s.value}
+                              </code>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  onClick={connect}
+                  disabled={connecting}
+                  className={primaryBtn}
+                >
+                  {connecting && <Spinner className="h-4 w-4" />}
+                  {connecting ? "Connecting…" : "Connect with Shopify"}
+                </button>
+              </>
+            )}
+
+            {mode === "payload" && (
+              <>
+                <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
                   {(
                     [
-                      { key: "shop", label: "Shop URL", ph: "my-store.myshopify.com", required: true },
-                      { key: "access_token", label: "Access token", ph: "shpat_…", required: true },
-                      { key: "expires_at", label: "Access token expires at (epoch seconds)", ph: "1783944869", required: false },
-                      { key: "refresh_token", label: "Refresh token", ph: "shprt_…", required: false },
-                      { key: "refresh_token_expires_at", label: "Refresh token expires at (epoch seconds)", ph: "1791717269", required: false },
+                      { key: "json", label: "Paste JSON" },
+                      { key: "fields", label: "Enter manually" },
                     ] as const
-                  ).map((f) => (
-                    <label key={f.key} className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                        {f.label}
-                        {f.required && <span className="text-red-500"> *</span>}
-                      </span>
-                      <input
-                        type="text"
-                        value={fields[f.key]}
-                        onChange={(e) =>
-                          setFields((prev) => ({ ...prev, [f.key]: e.target.value }))
-                        }
-                        placeholder={f.ph}
-                        className="h-11 rounded-lg border border-black/12 dark:border-white/18 bg-transparent px-3 text-sm outline-none focus:border-zinc-500 dark:focus:border-zinc-400"
-                      />
-                    </label>
+                  ).map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setPayloadInput(t.key)}
+                      className={`h-8 flex-1 rounded-full text-xs font-medium transition-colors ${
+                        payloadInput === t.key
+                          ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
+                          : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
                   ))}
                 </div>
-              )}
 
-              {payloadError && (
-                <p className="text-xs text-red-600 dark:text-red-400">
-                  {payloadError}
-                </p>
-              )}
+                <div className="flex items-start gap-2 rounded-xl bg-emerald-500/[0.06] px-3 py-2.5 text-xs leading-relaxed text-zinc-600 ring-1 ring-inset ring-emerald-500/15 dark:text-zinc-300">
+                  <span className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400">
+                    <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></>} size={14} />
+                  </span>
+                  <span>
+                    Only <code className={codeClass}>shop</code> and{" "}
+                    <code className={codeClass}>access_token</code> are required.
+                    Custom/dev apps don&apos;t issue a refresh token or expiry —
+                    leave those blank.
+                  </span>
+                </div>
 
-              <button
-                onClick={connectWithPayload}
-                disabled={payloadConnecting}
-                className="h-11 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] disabled:opacity-60 inline-flex items-center justify-center gap-2"
-              >
-                {payloadConnecting && <Spinner className="h-4 w-4" />}
-                {payloadConnecting ? "Connecting…" : "Connect with tokens"}
-              </button>
-            </>
-          )}
+                {payloadInput === "json" ? (
+                  <label className="flex flex-col gap-1.5">
+                    <span className={fieldLabel}>Token payload (JSON)</span>
+                    <textarea
+                      value={payloadText}
+                      onChange={(e) => setPayloadText(e.target.value)}
+                      rows={9}
+                      spellCheck={false}
+                      placeholder={`{\n  "shop": "my-store.myshopify.com",\n  "access_token": "shpat_...",\n  "expires_at": 1783944869,\n  "refresh_token": "shprt_...",\n  "refresh_token_expires_at": 1791717269\n}`}
+                      className="rounded-xl border border-black/10 bg-white px-3.5 py-2.5 font-mono text-xs text-black outline-none transition-colors placeholder:text-zinc-400 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-50"
+                    />
+                  </label>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {(
+                      [
+                        { key: "shop", label: "Shop URL", ph: "my-store.myshopify.com", required: true },
+                        { key: "access_token", label: "Access token", ph: "shpat_…", required: true },
+                        { key: "expires_at", label: "Access token expires at (epoch seconds)", ph: "1783944869", required: false },
+                        { key: "refresh_token", label: "Refresh token", ph: "shprt_…", required: false },
+                        { key: "refresh_token_expires_at", label: "Refresh token expires at (epoch seconds)", ph: "1791717269", required: false },
+                      ] as const
+                    ).map((f) => (
+                      <label key={f.key} className="flex flex-col gap-1.5">
+                        <span className={fieldLabel}>
+                          {f.label}
+                          {f.required && <span className="text-red-500"> *</span>}
+                        </span>
+                        <input
+                          type="text"
+                          value={fields[f.key]}
+                          onChange={(e) =>
+                            setFields((prev) => ({ ...prev, [f.key]: e.target.value }))
+                          }
+                          placeholder={f.ph}
+                          className={inputClass}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                {payloadError && (
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {payloadError}
+                  </p>
+                )}
+
+                <button
+                  onClick={connectWithPayload}
+                  disabled={payloadConnecting}
+                  className={primaryBtn}
+                >
+                  {payloadConnecting && <Spinner className="h-4 w-4" />}
+                  {payloadConnecting ? "Connecting…" : "Connect with tokens"}
+                </button>
+              </>
+            )}
+          </div>
+          <ConnectGuide mode={mode} onModeChange={setMode} />
         </div>
       )}
 
@@ -449,28 +561,44 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
 
       {session && token && (
         <>
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                Connected
-              </p>
-              <p className="text-lg font-semibold text-black dark:text-zinc-50">
-                {token.shop}
-              </p>
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
+            <div className="flex items-center gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white">
+                <Icon path={<><path d="M3 3h18v4H3zM4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M9 12h6" /></>} size={22} />
+              </span>
+              <div className="flex flex-col">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Connected
+                </span>
+                <span className="text-xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                  {token.shop}
+                </span>
+              </div>
             </div>
             <button
               onClick={disconnect}
               disabled={busy !== null}
-              className="h-9 rounded-full border border-red-500/40 text-red-600 dark:text-red-400 px-4 text-sm font-medium transition-colors hover:bg-red-500/10 disabled:opacity-50"
+              className="h-9 shrink-0 rounded-full border border-red-500/40 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
             >
               {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
             </button>
           </div>
 
-          <div className="rounded-xl border border-black/8 dark:border-white/15 p-6 flex flex-col gap-3 bg-white dark:bg-black">
-            <p className="text-sm font-semibold text-black dark:text-zinc-50">
-              Granted scopes
-            </p>
+          <div className="flex flex-col gap-3 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
+            <div className="flex items-center gap-2">
+              <span className="text-zinc-400">
+                <Icon path={<><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></>} size={16} />
+              </span>
+              <h2 className="text-sm font-semibold text-black dark:text-zinc-50">
+                Granted scopes
+              </h2>
+              {token.scopes && token.scopes.length > 0 && (
+                <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-500 dark:bg-white/10 dark:text-zinc-400">
+                  {token.scopes.length}
+                </span>
+              )}
+            </div>
             {token.scopes && token.scopes.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {token.scopes.map((handle) => {
@@ -479,7 +607,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     <span
                       key={handle}
                       title={known?.label ?? handle}
-                      className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/5 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                      className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-400"
                     >
                       {handle}
                     </span>
@@ -493,71 +621,87 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            {[
-              { href: "/products", label: "Products" },
-              { href: "/customers", label: "Customers" },
-              { href: "/orders", label: "Orders" },
-              { href: "/draft-orders", label: "Draft Orders" },
-              { href: "/carts", label: "Carts" },
-            ].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="rounded-lg border border-black/8 dark:border-white/15 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                View {l.label} →
-              </Link>
-            ))}
+          <div className="flex flex-col gap-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              Browse data
+            </span>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                { href: "/products", label: "Products" },
+                { href: "/customers", label: "Customers" },
+                { href: "/orders", label: "Orders" },
+                { href: "/draft-orders", label: "Draft Orders" },
+                { href: "/carts", label: "Carts" },
+              ].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="group flex items-center justify-between gap-2 rounded-xl border border-black/8 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/12 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:text-emerald-400"
+                >
+                  {l.label}
+                  <span className="text-zinc-300 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-zinc-600 dark:group-hover:text-emerald-400">
+                    <Icon path={<path d="m9 18 6-6-6-6" />} size={15} />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="rounded-xl border border-black/8 dark:border-white/15 p-6 flex flex-col gap-4 bg-white dark:bg-black">
+          <div className="flex flex-col gap-4 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
             <div className="flex items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => setTokenOpen((o) => !o)}
                 aria-expanded={tokenOpen}
-                className="flex items-center gap-2 text-lg font-semibold text-black dark:text-zinc-50"
+                className="flex items-center gap-2.5 text-base font-semibold text-black dark:text-zinc-50"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={`text-zinc-400 transition-transform ${
-                    tokenOpen ? "rotate-90" : ""
-                  }`}
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                  <Icon path={<><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>} size={15} />
+                </span>
+                Token vault
+                <span
+                  className={`text-zinc-400 transition-transform ${tokenOpen ? "rotate-90" : ""}`}
                 >
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-                Token payload
+                  <Icon path={<path d="m9 18 6-6-6-6" />} size={15} />
+                </span>
               </button>
               <button
                 onClick={refresh}
                 disabled={busy !== null}
-                className="h-9 rounded-full border border-black/12 dark:border-white/18 px-4 text-sm font-medium transition-colors hover:bg-black/4 dark:hover:bg-white/6 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 px-4 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-50 dark:border-white/18 dark:hover:bg-white/6"
               >
-                {busy === "refresh" ? "Refreshing…" : "Refresh token"}
+                <span className={busy === "refresh" ? "animate-spin" : ""}>
+                  <Icon path={<><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M3 21v-5h5" /></>} size={14} />
+                </span>
+                {busy === "refresh" ? "Refreshing…" : "Refresh"}
               </button>
             </div>
 
             {tokenOpen && (
               <>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  <dt>access_token expires</dt>
-                  <dd>{formatEpoch(token.expires_at)}</dd>
-                  <dt>refresh_token expires</dt>
-                  <dd>{formatEpoch(token.refresh_token_expires_at)}</dd>
-                </dl>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[
+                    { label: "Access token expires", value: formatEpoch(token.expires_at) },
+                    { label: "Refresh token expires", value: formatEpoch(token.refresh_token_expires_at) },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex flex-col gap-0.5 rounded-xl border border-black/6 bg-zinc-50/70 px-4 py-3 dark:border-white/8 dark:bg-white/[0.03]"
+                    >
+                      <span className="text-[11px] uppercase tracking-wide text-zinc-400">
+                        {row.label}
+                      </span>
+                      <span className="text-sm font-medium tabular-nums text-black dark:text-zinc-50">
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
                 {revealed ? (
                   <div className="flex flex-col gap-2">
                     <div className="relative">
-                      <pre className="overflow-x-auto rounded-lg bg-zinc-100 dark:bg-zinc-900 p-4 text-xs text-zinc-800 dark:text-zinc-200">
+                      <pre className="overflow-x-auto rounded-xl border border-black/8 bg-zinc-950 p-4 font-mono text-xs text-zinc-100 dark:border-white/10">
                         {JSON.stringify(revealed, null, 2)}
                       </pre>
                       <button
@@ -608,21 +752,11 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2 rounded-lg border border-black/8 dark:border-white/15 bg-zinc-50 dark:bg-zinc-900/40 p-4">
+                  <div className="flex flex-col gap-3 rounded-xl border border-black/8 bg-zinc-50 p-4 dark:border-white/12 dark:bg-zinc-900/40">
                     <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
+                      <span className="text-zinc-400">
+                        <Icon path={<><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>} size={15} />
+                      </span>
                       Enter the vault password to reveal the access &amp; refresh
                       tokens.
                     </div>
@@ -633,12 +767,12 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                         onChange={(e) => setPassword(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && reveal()}
                         placeholder="Vault password"
-                        className="h-10 flex-1 rounded-lg border border-black/12 dark:border-white/18 bg-transparent px-3 text-sm outline-none focus:border-zinc-500 dark:focus:border-zinc-400"
+                        className={`${inputClass} h-10 flex-1`}
                       />
                       <button
                         onClick={reveal}
                         disabled={revealing || !password}
-                        className="h-10 rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] disabled:opacity-50"
+                        className="h-10 shrink-0 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                       >
                         {revealing ? "Revealing…" : "Reveal"}
                       </button>
@@ -656,5 +790,98 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
         </>
       )}
     </div>
+  );
+}
+
+type GuideStep = { title: string; desc?: string };
+
+const GUIDE: Record<
+  "oauth" | "payload",
+  { label: string; tagline: string; steps: GuideStep[] }
+> = {
+  oauth: {
+    label: "OAuth",
+    tagline: "Approve access inside Shopify — recommended.",
+    steps: [
+      { title: "Enter your shop URL", desc: "e.g. my-store.myshopify.com" },
+      { title: "Choose scopes", desc: "Read scopes are preselected" },
+      { title: "Approve in Shopify", desc: "You're sent to the consent screen" },
+      { title: "Store connected", desc: "Redirected back, ready to browse" },
+    ],
+  },
+  payload: {
+    label: "Tokens",
+    tagline: "Paste an existing access token from a custom or dev app.",
+    steps: [
+      { title: "Copy your access token", desc: "Admin API token from your app" },
+      { title: "Enter credentials", desc: "Paste JSON, or shop + access_token" },
+      { title: "Connect", desc: 'Click "Connect with tokens"' },
+    ],
+  },
+};
+
+function ConnectGuide({
+  mode,
+  onModeChange,
+}: {
+  mode: "oauth" | "payload";
+  onModeChange: (mode: "oauth" | "payload") => void;
+}) {
+  const guide = GUIDE[mode];
+
+  return (
+    <aside className="flex h-fit flex-col gap-5 rounded-2xl border border-black/8 bg-white p-5 lg:sticky lg:top-8 dark:border-white/12 dark:bg-zinc-950">
+      <div className="flex flex-col gap-1">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          Setup guide
+        </span>
+        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+          {guide.tagline}
+        </span>
+      </div>
+
+      <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+        {(["oauth", "payload"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => onModeChange(m)}
+            className={`h-7 flex-1 rounded-full text-xs font-medium transition-colors ${
+              mode === m
+                ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
+                : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+            }`}
+          >
+            {GUIDE[m].label}
+          </button>
+        ))}
+      </div>
+
+      <ol className="flex flex-col">
+        {guide.steps.map((step, i) => {
+          const last = i === guide.steps.length - 1;
+          return (
+            <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
+              {!last && (
+                <span className="absolute left-3 top-7 bottom-1 w-px -translate-x-1/2 bg-emerald-500/25" />
+              )}
+              <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-semibold text-white">
+                {i + 1}
+              </span>
+              <div className="flex flex-col gap-0.5 pt-0.5">
+                <span className="text-sm font-medium text-black dark:text-zinc-50">
+                  {step.title}
+                </span>
+                {step.desc && (
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {step.desc}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </aside>
   );
 }

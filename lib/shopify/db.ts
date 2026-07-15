@@ -32,12 +32,7 @@ export async function readConnector<T>(
   );
   const stored = rows[0]?.data;
   if (stored == null) return undefined;
-  // Encrypted rows come back as an ENC(...) string; legacy plaintext rows come
-  // back as the object itself.
-  if (typeof stored === "string") {
-    return JSON.parse(decrypt(stored) as string) as T;
-  }
-  return stored as T;
+  return JSON.parse(decrypt(stored as string) as string) as T;
 }
 
 export async function deleteConnector(userId: string, type: string): Promise<void> {

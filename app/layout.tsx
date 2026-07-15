@@ -28,7 +28,15 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body
         className="min-h-full flex bg-zinc-50 dark:bg-black"
         suppressHydrationWarning
@@ -36,7 +44,7 @@ export default function RootLayout({
         <Providers>
           <Sidebar />
           <div className="flex-1 min-w-0 flex flex-col">
-            <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-8">
+            <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
               {children}
             </main>
           </div>

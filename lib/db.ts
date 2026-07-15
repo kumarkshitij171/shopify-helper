@@ -1,5 +1,4 @@
 import { Pool } from "pg";
-import { decrypt, encrypt } from "@/lib/vault";
 
 const globalForDb = globalThis as unknown as {
   __pgPool?: Pool;
@@ -48,66 +47,5 @@ async function initSchema(): Promise<void> {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
-  await migrateLegacyConnector(pool);
   await pool.query(CREATE_CONNECTOR);
-}
-
-// One-time migration from the original single-table layout, where the connector
-// table held a text user_id (the Google sub) and mixed GOOGLE identity rows in
-// with the commerce connectors. Runs only while that legacy shape is present.
-async function migrateLegacyConnector(pool: Pool): Promise<void> {
-  const col = await pool.query<{ data_type: string }>(
-    `SELECT data_type FROM information_schema.columns
-     WHERE table_name = 'connector' AND column_name = 'user_id'`,
-  );
-  const legacy = col.rows[0];
-  if (!legacy || legacy.data_type === "uuid") return;
-
-  const { rows } = await pool.query<{
-    user_id: string;
-    type: string;
-    shop: string | null;
-    data: unknown;
-  }>("SELECT user_id, type, shop, data FROM connector");
-
-  const decode = (stored: unknown): Record<string, unknown> =>
-    typeof stored === "string"
-      ? (JSON.parse(decrypt(stored) as string) as Record<string, unknown>)
-      : (stored as Record<string, unknown>);
-
-  const idByGoogleSub = new Map<string, string>();
-  for (const r of rows.filter((r) => r.type === "GOOGLE")) {
-    const bundle = decode(r.data);
-    const ins = await pool.query<{ id: string }>(
-      `INSERT INTO users (google_sub, email, name, tokens)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (google_sub) DO UPDATE SET
-         email = EXCLUDED.email, name = EXCLUDED.name,
-         tokens = EXCLUDED.tokens, updated_at = now()
-       RETURNING id`,
-      [
-        r.user_id,
-        String(bundle.email ?? "unknown"),
-        bundle.name != null ? String(bundle.name) : null,
-        JSON.stringify(encrypt(JSON.stringify(bundle))),
-      ],
-    );
-    idByGoogleSub.set(r.user_id, ins.rows[0].id);
-  }
-
-  await pool.query("ALTER TABLE connector RENAME TO connector_legacy");
-  await pool.query(CREATE_CONNECTOR);
-
-  for (const r of rows.filter((r) => r.type !== "GOOGLE")) {
-    const uid = idByGoogleSub.get(r.user_id);
-    if (!uid) continue;
-    await pool.query(
-      `INSERT INTO connector (user_id, type, shop, data)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (user_id, type) DO NOTHING`,
-      [uid, r.type, r.shop, JSON.stringify(r.data)],
-    );
-  }
-
-  await pool.query("DROP TABLE connector_legacy");
 }

@@ -34,8 +34,10 @@ export type ShopifyCustomer = {
   first_name: string | null;
   last_name: string | null;
   email: string | null;
+  phone: string | null;
   orders_count: number;
   total_spent: string;
+  default_address?: ShopifyAddress | null;
   created_at: string;
 };
 
@@ -46,7 +48,11 @@ export type ShopifyOrder = {
   financial_status: string | null;
   fulfillment_status: string | null;
   total_price: string;
+  subtotal_price?: string;
+  total_tax?: string;
+  total_discounts?: string;
   currency: string;
+  line_items?: ShopifyLineItem[];
   created_at: string;
 };
 
@@ -84,6 +90,7 @@ export type ShopifyCheckout = {
   token?: string;
   cart_token?: string;
   email: string | null;
+  phone?: string | null;
   currency: string;
   subtotal_price?: string;
   total_line_items_price?: string;
@@ -132,12 +139,40 @@ export type ShopifyDraftOrder = {
   completed_at?: string | null;
 };
 
-async function adminGet<T>(
+export type Page<T> = {
+  items: T[];
+  nextPageInfo: string | null;
+  prevPageInfo: string | null;
+};
+
+export type PageOpts = { limit?: number; pageInfo?: string };
+
+// Shopify REST paginates via the Link header, e.g.
+//   <https://shop/admin/api/.../products.json?limit=50&page_info=abc>; rel="next"
+function parseLinkHeader(link: string | null): {
+  next: string | null;
+  prev: string | null;
+} {
+  const result = { next: null as string | null, prev: null as string | null };
+  if (!link) return result;
+  for (const part of link.split(",")) {
+    const match = part.match(/<([^>]+)>;\s*rel="?(next|previous)"?/i);
+    if (!match) continue;
+    const pageInfo = new URL(match[1]).searchParams.get("page_info");
+    if (match[2].toLowerCase() === "next") result.next = pageInfo;
+    else result.prev = pageInfo;
+  }
+  return result;
+}
+
+async function adminGetPage<T>(
   shop: string,
   accessToken: string,
-  path: string,
-): Promise<T> {
-  const url = `https://${shop}/admin/api/${SHOPIFY_API_VERSION}/${path}`;
+  resource: string,
+  params: Record<string, string>,
+): Promise<{ data: T; next: string | null; prev: string | null }> {
+  const qs = new URLSearchParams(params).toString();
+  const url = `https://${shop}/admin/api/${SHOPIFY_API_VERSION}/${resource}.json?${qs}`;
   const res = await fetch(url, {
     headers: {
       "X-Shopify-Access-Token": accessToken,
@@ -148,7 +183,9 @@ async function adminGet<T>(
     const text = await res.text().catch(() => "");
     throw new Error(`Shopify request failed (${res.status}): ${text}`);
   }
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  const { next, prev } = parseLinkHeader(res.headers.get("link"));
+  return { data, next, prev };
 }
 
 // Unversioned endpoint: returns granted scope handles and rejects invalid tokens.
@@ -175,64 +212,82 @@ export async function fetchAccessScopes(
 export async function fetchProducts(
   shop: string,
   accessToken: string,
-  limit = 24,
-): Promise<ShopifyProduct[]> {
-  const data = await adminGet<{ products: ShopifyProduct[] }>(
-    shop,
-    accessToken,
-    `products.json?limit=${limit}`,
-  );
-  return data.products ?? [];
+  opts: PageOpts = {},
+): Promise<Page<ShopifyProduct>> {
+  const params: Record<string, string> = { limit: String(opts.limit ?? 24) };
+  if (opts.pageInfo) params.page_info = opts.pageInfo;
+  const { data, next, prev } = await adminGetPage<{
+    products: ShopifyProduct[];
+  }>(shop, accessToken, "products", params);
+  return { items: data.products ?? [], nextPageInfo: next, prevPageInfo: prev };
 }
 
 export async function fetchCustomers(
   shop: string,
   accessToken: string,
-  limit = 50,
-): Promise<ShopifyCustomer[]> {
-  const data = await adminGet<{ customers: ShopifyCustomer[] }>(
-    shop,
-    accessToken,
-    `customers.json?limit=${limit}`,
-  );
-  return data.customers ?? [];
+  opts: PageOpts = {},
+): Promise<Page<ShopifyCustomer>> {
+  const params: Record<string, string> = { limit: String(opts.limit ?? 50) };
+  if (opts.pageInfo) params.page_info = opts.pageInfo;
+  const { data, next, prev } = await adminGetPage<{
+    customers: ShopifyCustomer[];
+  }>(shop, accessToken, "customers", params);
+  return {
+    items: data.customers ?? [],
+    nextPageInfo: next,
+    prevPageInfo: prev,
+  };
 }
 
 export async function fetchOrders(
   shop: string,
   accessToken: string,
-  limit = 50,
-): Promise<ShopifyOrder[]> {
-  const data = await adminGet<{ orders: ShopifyOrder[] }>(
+  opts: PageOpts = {},
+): Promise<Page<ShopifyOrder>> {
+  const params: Record<string, string> = { limit: String(opts.limit ?? 50) };
+  // page_info cannot be combined with other filters, so status only goes on
+  // the first (cursorless) request.
+  if (opts.pageInfo) params.page_info = opts.pageInfo;
+  else params.status = "any";
+  const { data, next, prev } = await adminGetPage<{ orders: ShopifyOrder[] }>(
     shop,
     accessToken,
-    `orders.json?status=any&limit=${limit}`,
+    "orders",
+    params,
   );
-  return data.orders ?? [];
+  return { items: data.orders ?? [], nextPageInfo: next, prevPageInfo: prev };
 }
 
 export async function fetchDraftOrders(
   shop: string,
   accessToken: string,
-  limit = 50,
-): Promise<ShopifyDraftOrder[]> {
-  const data = await adminGet<{ draft_orders: ShopifyDraftOrder[] }>(
-    shop,
-    accessToken,
-    `draft_orders.json?limit=${limit}`,
-  );
-  return data.draft_orders ?? [];
+  opts: PageOpts = {},
+): Promise<Page<ShopifyDraftOrder>> {
+  const params: Record<string, string> = { limit: String(opts.limit ?? 50) };
+  if (opts.pageInfo) params.page_info = opts.pageInfo;
+  const { data, next, prev } = await adminGetPage<{
+    draft_orders: ShopifyDraftOrder[];
+  }>(shop, accessToken, "draft_orders", params);
+  return {
+    items: data.draft_orders ?? [],
+    nextPageInfo: next,
+    prevPageInfo: prev,
+  };
 }
 
 export async function fetchCheckouts(
   shop: string,
   accessToken: string,
-  limit = 50,
-): Promise<ShopifyCheckout[]> {
-  const data = await adminGet<{ checkouts: ShopifyCheckout[] }>(
-    shop,
-    accessToken,
-    `checkouts.json?limit=${limit}`,
-  );
-  return data.checkouts ?? [];
+  opts: PageOpts = {},
+): Promise<Page<ShopifyCheckout>> {
+  const params: Record<string, string> = { limit: String(opts.limit ?? 50) };
+  if (opts.pageInfo) params.page_info = opts.pageInfo;
+  const { data, next, prev } = await adminGetPage<{
+    checkouts: ShopifyCheckout[];
+  }>(shop, accessToken, "checkouts", params);
+  return {
+    items: data.checkouts ?? [],
+    nextPageInfo: next,
+    prevPageInfo: prev,
+  };
 }
