@@ -12,6 +12,8 @@ export default function ResourceView<T>({
   render,
   paginated = false,
   pageSize = 20,
+  params,
+  toolbar,
 }: {
   title: string;
   endpoint: string;
@@ -19,6 +21,8 @@ export default function ResourceView<T>({
   render: (items: T[]) => ReactNode;
   paginated?: boolean;
   pageSize?: number;
+  params?: Record<string, string | undefined>;
+  toolbar?: ReactNode;
 }) {
   const { session, token, loading: authLoading } = useConnection();
   const [items, setItems] = useState<T[] | null>(null);
@@ -28,18 +32,32 @@ export default function ResourceView<T>({
   const [prevPageInfo, setPrevPageInfo] = useState<string | null>(null);
   const [pageNum, setPageNum] = useState(1);
 
+  // Only the defined entries matter; serializing gives a stable dep that
+  // changes (and so refetches from page 1) whenever a filter changes.
+  const paramsKey = JSON.stringify(
+    Object.fromEntries(
+      Object.entries(params ?? {}).filter(([, v]) => v != null && v !== ""),
+    ),
+  );
+
   const load = useCallback(
     async (pageInfo: string | null) => {
       setLoading(true);
       setError(null);
+      if (!pageInfo) setPageNum(1);
       try {
-        let url = endpoint;
+        const sp = new URLSearchParams();
         if (paginated) {
-          const params = new URLSearchParams({ limit: String(pageSize) });
-          if (pageInfo) params.set("page_info", pageInfo);
-          url = `${endpoint}?${params.toString()}`;
+          sp.set("limit", String(pageSize));
+          if (pageInfo) sp.set("page_info", pageInfo);
         }
-        const res = await fetch(url);
+        for (const [k, v] of Object.entries(
+          JSON.parse(paramsKey) as Record<string, string>,
+        )) {
+          sp.set(k, v);
+        }
+        const qs = sp.toString();
+        const res = await fetch(qs ? `${endpoint}?${qs}` : endpoint);
         const body = await res.json().catch(() => ({}));
         if (res.ok) {
           setItems((body[dataKey] ?? []) as T[]);
@@ -52,7 +70,7 @@ export default function ResourceView<T>({
         setLoading(false);
       }
     },
-    [endpoint, dataKey, paginated, pageSize],
+    [endpoint, dataKey, paginated, pageSize, paramsKey],
   );
 
   useEffect(() => {
@@ -161,6 +179,8 @@ export default function ResourceView<T>({
           </button>
         </div>
       </header>
+
+      {toolbar}
 
       {error && (
         <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">

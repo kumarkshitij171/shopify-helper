@@ -222,6 +222,26 @@ export async function fetchProducts(
   return { items: data.products ?? [], nextPageInfo: next, prevPageInfo: prev };
 }
 
+// Walks every cursor page so search/filter can run over the whole catalog.
+export async function fetchAllProducts(
+  shop: string,
+  accessToken: string,
+  cap = 5000,
+): Promise<ShopifyProduct[]> {
+  const all: ShopifyProduct[] = [];
+  let pageInfo: string | undefined;
+  for (let i = 0; i < 40 && all.length < cap; i++) {
+    const page = await fetchProducts(shop, accessToken, {
+      limit: 250,
+      pageInfo,
+    });
+    all.push(...page.items);
+    if (!page.nextPageInfo) break;
+    pageInfo = page.nextPageInfo;
+  }
+  return all;
+}
+
 export async function fetchCustomers(
   shop: string,
   accessToken: string,
