@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchAccessScopes } from "@/lib/shopify/client";
-import { refreshOfflineToken } from "@/lib/shopify/oauth";
-import { deleteToken, getToken, saveToken } from "@/lib/shopify/store";
+import { canAutoRefresh, refreshCredentials, refreshOfflineToken } from "@/lib/shopify/oauth";
+import { getToken, saveToken } from "@/lib/shopify/store";
 import { getSession } from "@/lib/session";
 
 export async function GET() {
@@ -20,9 +20,14 @@ export async function GET() {
 
   async function tryRefresh(): Promise<boolean> {
     if (refreshed || !current!.refresh_token) return false;
+    const creds = refreshCredentials(current!);
+    if (!creds) return false;
     try {
-      const rotated = await refreshOfflineToken(current!.shop, current!.refresh_token);
+      const rotated = await refreshOfflineToken(current!.shop, current!.refresh_token, creds);
       rotated.scopes = current!.scopes;
+      rotated.source = current!.source;
+      rotated.client_id = current!.client_id;
+      rotated.client_secret = current!.client_secret;
       current = rotated;
       mutated = true;
       refreshed = true;
@@ -55,16 +60,17 @@ export async function GET() {
     ok = await validate();
   }
 
-  if (!ok) {
-    await deleteToken(session.userId);
-    return NextResponse.json(
-      { error: "Token is no longer valid; store disconnected." },
-      { status: 404 },
-    );
-  }
-
   if (mutated) {
     await saveToken(session.userId, current);
+  }
+
+  const status = ok ? "connected" : "needs_action";
+  const refreshable = canAutoRefresh(current);
+  let reason: string | undefined;
+  if (!ok) {
+    reason = current.refresh_token
+      ? "This token can't be refreshed automatically — it was issued by a different app. Provide that app's credentials to refresh, or disconnect."
+      : "This token is no longer valid and has no refresh token. Reconnect the store or disconnect.";
   }
 
   return NextResponse.json({
@@ -72,5 +78,10 @@ export async function GET() {
     expires_at: current.expires_at,
     refresh_token_expires_at: current.refresh_token_expires_at,
     scopes: current.scopes,
+    source: current.source,
+    status,
+    refreshable,
+    has_refresh_token: Boolean(current.refresh_token),
+    reason,
   });
 }

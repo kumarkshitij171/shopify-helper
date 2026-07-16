@@ -144,14 +144,37 @@ export async function exchangeCode(shop: string, code: string): Promise<TokenPay
 export async function refreshOfflineToken(
   shop: string,
   refreshToken: string,
+  creds: { clientId: string; clientSecret: string },
 ): Promise<TokenPayload> {
-  const { clientId, clientSecret } = shopifyConfig();
   return postAccessToken(shop, {
-    client_id: clientId,
-    client_secret: clientSecret,
+    client_id: creds.clientId,
+    client_secret: creds.clientSecret,
     grant_type: "refresh_token",
     refresh_token: refreshToken,
   });
+}
+
+export function refreshCredentials(
+  payload: TokenPayload,
+): { clientId: string; clientSecret: string } | null {
+  if (payload.client_id && payload.client_secret) {
+    return { clientId: payload.client_id, clientSecret: payload.client_secret };
+  }
+  let env: { clientId: string; clientSecret: string };
+  try {
+    const cfg = shopifyConfig();
+    env = { clientId: cfg.clientId, clientSecret: cfg.clientSecret };
+  } catch {
+    return null;
+  }
+  if (payload.source === "manual" && payload.client_id && payload.client_id !== env.clientId) {
+    return null;
+  }
+  return env;
+}
+
+export function canAutoRefresh(payload: TokenPayload): boolean {
+  return Boolean(payload.refresh_token) && refreshCredentials(payload) !== null;
 }
 
 export function generateNonce(): string {

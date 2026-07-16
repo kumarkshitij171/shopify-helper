@@ -18,6 +18,11 @@ export type TokenPayload = {
   expires_at?: number;
   refresh_token_expires_at?: number;
   scopes?: string[];
+  source?: "oauth" | "manual";
+  status?: "connected" | "needs_action";
+  refreshable?: boolean;
+  has_refresh_token?: boolean;
+  reason?: string;
 };
 
 type ConnectionCtx = {

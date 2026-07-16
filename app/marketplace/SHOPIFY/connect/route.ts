@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { fetchAccessScopes } from "@/lib/shopify/client";
-import { refreshOfflineToken, validateShop } from "@/lib/shopify/oauth";
+import {
+  refreshCredentials,
+  refreshOfflineToken,
+  validateShop,
+} from "@/lib/shopify/oauth";
 import { saveToken, type TokenPayload } from "@/lib/shopify/store";
 import { getSession } from "@/lib/session";
 
@@ -46,17 +50,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: (err as Error).message }, { status: 400 });
   }
 
+  const optionalString = (value: unknown): string | undefined =>
+    typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+
   let payload: TokenPayload;
   try {
     payload = {
       shop,
       access_token: accessToken.trim(),
       expires_at: optionalEpoch(body.expires_at),
-      refresh_token:
-        typeof body.refresh_token === "string" && body.refresh_token.trim() !== ""
-          ? body.refresh_token.trim()
-          : undefined,
+      refresh_token: optionalString(body.refresh_token),
       refresh_token_expires_at: optionalEpoch(body.refresh_token_expires_at),
+      source: "manual",
+      client_id: optionalString(body.client_id),
+      client_secret: optionalString(body.client_secret),
     };
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 400 });
@@ -64,8 +71,12 @@ export async function POST(request: NextRequest) {
 
   async function rotateWithRefreshToken(): Promise<string | null> {
     if (!payload.refresh_token) return "Access token expired and no refresh_token was provided";
+    const creds = refreshCredentials(payload);
+    if (!creds) {
+      return "Access token expired. This token was issued by a different app — provide that app's client_id and client_secret to refresh it.";
+    }
     try {
-      const rotated = await refreshOfflineToken(payload.shop, payload.refresh_token);
+      const rotated = await refreshOfflineToken(payload.shop, payload.refresh_token, creds);
       payload.access_token = rotated.access_token;
       payload.expires_at = rotated.expires_at;
       if (rotated.refresh_token) payload.refresh_token = rotated.refresh_token;

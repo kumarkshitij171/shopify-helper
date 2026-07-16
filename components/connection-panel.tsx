@@ -58,9 +58,12 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
     expires_at: "",
     refresh_token: "",
     refresh_token_expires_at: "",
+    client_id: "",
+    client_secret: "",
   });
   const [payloadError, setPayloadError] = useState<string | null>(null);
   const [payloadConnecting, setPayloadConnecting] = useState(false);
+  const [fixCreds, setFixCreds] = useState({ client_id: "", client_secret: "" });
 
   const reveal = async () => {
     setRevealing(true);
@@ -155,6 +158,9 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
         body.refresh_token = fields.refresh_token.trim();
       if (fields.refresh_token_expires_at.trim())
         body.refresh_token_expires_at = Number(fields.refresh_token_expires_at);
+      if (fields.client_id.trim()) body.client_id = fields.client_id.trim();
+      if (fields.client_secret.trim())
+        body.client_secret = fields.client_secret.trim();
     }
 
     setPayloadConnecting(true);
@@ -173,6 +179,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
           expires_at: "",
           refresh_token: "",
           refresh_token_expires_at: "",
+          client_id: "",
+          client_secret: "",
         });
         await reload();
       } else {
@@ -183,16 +191,28 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
     }
   };
 
-  const refresh = async () => {
+  const refresh = async (creds?: { client_id: string; client_secret: string }) => {
     setBusy("refresh");
     setError(null);
     try {
-      const res = await fetch("/marketplace/SHOPIFY/refresh", { method: "POST" });
+      const res = await fetch("/marketplace/SHOPIFY/refresh", {
+        method: "POST",
+        ...(creds
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                client_id: creds.client_id.trim(),
+                client_secret: creds.client_secret.trim(),
+              }),
+            }
+          : {}),
+      });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         setError(body.error ?? "Refresh failed");
       } else {
         hide();
+        setFixCreds({ client_id: "", client_secret: "" });
         await reload();
       }
     } finally {
@@ -486,7 +506,11 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     Only <code className={codeClass}>shop</code> and{" "}
                     <code className={codeClass}>access_token</code> are required.
                     Custom/dev apps don&apos;t issue a refresh token or expiry —
-                    leave those blank.
+                    leave those blank. Add{" "}
+                    <code className={codeClass}>client_id</code>/
+                    <code className={codeClass}>client_secret</code> only if the
+                    token was issued by a different app and you want us to refresh
+                    it for you.
                   </span>
                 </div>
 
@@ -511,6 +535,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                         { key: "expires_at", label: "Access token expires at (epoch seconds)", ph: "1783944869", required: false },
                         { key: "refresh_token", label: "Refresh token", ph: "shprt_…", required: false },
                         { key: "refresh_token_expires_at", label: "Refresh token expires at (epoch seconds)", ph: "1791717269", required: false },
+                        { key: "client_id", label: "App client ID (only to refresh a different app's token)", ph: "a1b2c3…", required: false },
+                        { key: "client_secret", label: "App client secret (only to refresh a different app's token)", ph: "shpss_…", required: false },
                       ] as const
                     ).map((f) => (
                       <label key={f.key} className="flex flex-col gap-1.5">
@@ -561,29 +587,135 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
 
       {session && token && (
         <>
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
-            <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-white">
-                <Icon path={<><path d="M3 3h18v4H3zM4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M9 12h6" /></>} size={22} />
-              </span>
-              <div className="flex flex-col">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Connected
-                </span>
-                <span className="text-xl font-semibold tracking-tight text-black dark:text-zinc-50">
-                  {token.shop}
-                </span>
+          {(() => {
+            const needsAction = token.status === "needs_action";
+            return (
+              <div
+                className={`flex items-center justify-between gap-4 rounded-2xl border p-6 ${
+                  needsAction
+                    ? "border-amber-500/40 bg-amber-500/5"
+                    : "border-emerald-500/30 bg-emerald-500/5"
+                }`}
+              >
+                <div className="flex items-center gap-4">
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white ${
+                      needsAction ? "bg-amber-500" : "bg-emerald-500"
+                    }`}
+                  >
+                    <Icon path={<><path d="M3 3h18v4H3zM4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M9 12h6" /></>} size={22} />
+                  </span>
+                  <div className="flex flex-col gap-0.5">
+                    <span
+                      className={`flex items-center gap-1.5 text-xs font-medium ${
+                        needsAction
+                          ? "text-amber-700 dark:text-amber-400"
+                          : "text-emerald-700 dark:text-emerald-400"
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          needsAction ? "bg-amber-500" : "bg-emerald-500"
+                        }`}
+                      />
+                      {needsAction ? "Needs attention" : "Connected"}
+                      {token.source && (
+                        <span className="ml-1 rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-white/10 dark:text-zinc-400">
+                          {token.source === "oauth"
+                            ? "via OAuth"
+                            : "via provided token"}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                      {token.shop}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={disconnect}
+                  disabled={busy !== null}
+                  className="h-9 shrink-0 rounded-full border border-red-500/40 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
+                >
+                  {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
+                </button>
               </div>
+            );
+          })()}
+
+          {token.status === "needs_action" && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/[0.07] p-5">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400">
+                  <Icon path={<><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4M12 17h.01" /></>} size={18} />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                    This connection can&apos;t be refreshed automatically
+                  </span>
+                  <span className="text-xs leading-relaxed text-amber-700/90 dark:text-amber-200/80">
+                    {token.reason ??
+                      "The stored token is no longer valid and we can't refresh it with the app credentials we have."}
+                  </span>
+                </div>
+              </div>
+
+              {token.refreshable ? (
+                <button
+                  onClick={() => refresh()}
+                  disabled={busy !== null}
+                  className={primaryBtn}
+                >
+                  {busy === "refresh" && <Spinner className="h-4 w-4" />}
+                  {busy === "refresh" ? "Refreshing…" : "Retry refresh"}
+                </button>
+              ) : (
+                token.has_refresh_token ? (
+                  <div className="flex flex-col gap-2.5 rounded-xl border border-black/8 bg-white/60 p-4 dark:border-white/12 dark:bg-zinc-950/60">
+                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                      Provide the issuing app&apos;s API credentials to refresh:
+                    </span>
+                    <input
+                      type="text"
+                      value={fixCreds.client_id}
+                      onChange={(e) =>
+                        setFixCreds((p) => ({ ...p, client_id: e.target.value }))
+                      }
+                      placeholder="client_id"
+                      className={`${inputClass} h-10`}
+                    />
+                    <input
+                      type="password"
+                      value={fixCreds.client_secret}
+                      onChange={(e) =>
+                        setFixCreds((p) => ({ ...p, client_secret: e.target.value }))
+                      }
+                      placeholder="client_secret"
+                      className={`${inputClass} h-10`}
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => refresh(fixCreds)}
+                        disabled={
+                          busy !== null ||
+                          !fixCreds.client_id.trim() ||
+                          !fixCreds.client_secret.trim()
+                        }
+                        className={primaryBtn}
+                      >
+                        {busy === "refresh" && <Spinner className="h-4 w-4" />}
+                        {busy === "refresh" ? "Refreshing…" : "Refresh with these credentials"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-xs text-amber-700/90 dark:text-amber-200/80">
+                    Reconnect the store to continue, or disconnect above.
+                  </span>
+                )
+              )}
             </div>
-            <button
-              onClick={disconnect}
-              disabled={busy !== null}
-              className="h-9 shrink-0 rounded-full border border-red-500/40 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
-            >
-              {busy === "disconnect" ? "Disconnecting…" : "Disconnect"}
-            </button>
-          </div>
+          )}
 
           <div className="flex flex-col gap-3 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
             <div className="flex items-center gap-2">
@@ -666,7 +798,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 </span>
               </button>
               <button
-                onClick={refresh}
+                onClick={() => refresh()}
                 disabled={busy !== null}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 px-4 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-50 dark:border-white/18 dark:hover:bg-white/6"
               >

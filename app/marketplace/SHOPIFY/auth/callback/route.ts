@@ -59,6 +59,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const creds = await exchangeCode(shop, code);
+    creds.source = "oauth";
+    creds.client_id = shopifyConfig().clientId;
     try {
       creds.scopes = await fetchAccessScopes(shop, creds.access_token);
     } catch {

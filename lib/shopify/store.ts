@@ -8,6 +8,9 @@ export type TokenPayload = {
   refresh_token?: string;
   refresh_token_expires_at?: number;
   scopes?: string[];
+  source?: "oauth" | "manual";
+  client_id?: string;
+  client_secret?: string;
 };
 
 export async function saveToken(userId: string, payload: TokenPayload): Promise<void> {
