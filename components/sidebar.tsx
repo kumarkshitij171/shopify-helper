@@ -145,7 +145,7 @@ function NavItem({
     return (
       <span
         title="Connect a Shopify store first"
-        className={`${base} cursor-not-allowed text-zinc-300 dark:text-zinc-700`}
+        className={`${base} cursor-not-allowed text-faint/60`}
       >
         <Icon name={tab.icon} />
         {!collapsed && (
@@ -166,14 +166,14 @@ function NavItem({
       title={collapsed ? tab.label : undefined}
       className={`${base} ${
         active
-          ? "bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-400"
-          : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          ? "bg-sage-soft font-medium text-sage"
+          : "text-muted hover:bg-surface-muted hover:text-ink"
       }`}
     >
       {active && !collapsed && (
-        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-emerald-500" />
+        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sage" />
       )}
-      <span className={active ? "text-emerald-600 dark:text-emerald-400" : ""}>
+      <span className={active ? "text-sage" : ""}>
         <Icon name={tab.icon} />
       </span>
       {!collapsed && <span>{tab.label}</span>}
@@ -203,15 +203,15 @@ export default function Sidebar() {
         loading
           ? "animate-pulse bg-amber-400"
           : token
-            ? "bg-emerald-500"
-            : "bg-zinc-300 dark:bg-zinc-600"
+            ? "bg-sage"
+            : "bg-line-strong"
       }`}
     />
   );
 
   return (
     <aside
-      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-black/8 bg-white transition-[width] duration-200 dark:border-white/10 dark:bg-zinc-950 ${
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 ${
         collapsed ? "w-16" : "w-64"
       }`}
     >
@@ -219,7 +219,7 @@ export default function Sidebar() {
         type="button"
         onClick={toggleCollapse}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className="absolute -right-3 top-16 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-black/10 bg-white text-zinc-500 shadow-sm transition-colors hover:text-zinc-800 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+        className="absolute -right-3 top-16 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm transition-colors hover:text-ink"
       >
         <svg
           width="14"
@@ -237,7 +237,7 @@ export default function Sidebar() {
       </button>
 
       <div
-        className={`flex h-16 items-center gap-3 border-b border-black/8 dark:border-white/10 ${
+        className={`flex h-16 items-center gap-3 border-b border-line ${
           collapsed ? "justify-center px-2" : "px-5"
         }`}
       >
@@ -249,10 +249,10 @@ export default function Sidebar() {
         />
         {!collapsed && (
           <div className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold text-black dark:text-zinc-50">
-              Shopify Connector
+            <span className="font-display text-lg text-ink">Connector</span>
+            <span className="text-[11px] uppercase tracking-wide text-faint">
+              Shopify · Marketplace
             </span>
-            <span className="text-xs text-zinc-400">Marketplace</span>
           </div>
         )}
       </div>
@@ -261,7 +261,7 @@ export default function Sidebar() {
         {GROUPS.map((group) => (
           <div key={group.title} className="flex flex-col gap-1">
             {!collapsed && (
-              <span className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              <span className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-faint">
                 {group.title}
               </span>
             )}
@@ -279,7 +279,7 @@ export default function Sidebar() {
       </nav>
 
       <div
-        className={`flex flex-col gap-2 border-t border-black/8 dark:border-white/10 ${
+        className={`flex flex-col gap-2 border-t border-line ${
           collapsed ? "items-center p-2" : "p-3"
         }`}
       >
@@ -288,14 +288,14 @@ export default function Sidebar() {
             {statusDot}
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-900/60">
+          <div className="flex items-center gap-2 rounded-xl bg-surface-muted px-3 py-2">
             {statusDot}
             <div className="flex min-w-0 flex-col leading-tight">
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-faint">
                 {loading ? "Checking…" : token ? "Connected" : "Not connected"}
               </span>
               {token && (
-                <span className="truncate text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="truncate text-xs font-medium text-muted">
                   {token.shop}
                 </span>
               )}
@@ -311,7 +311,7 @@ export default function Sidebar() {
               onClick={logout}
               aria-label="Sign out"
               title={`Sign out (${session.email})`}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <Icon name="logout" />
             </button>
@@ -319,12 +319,12 @@ export default function Sidebar() {
             <div className="flex items-center gap-2 rounded-lg px-2 py-1">
               <Avatar label={session.email.charAt(0).toUpperCase()} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-xs font-medium text-black dark:text-zinc-50">
+                <span className="truncate text-xs font-medium text-ink">
                   {session.email}
                 </span>
                 <button
                   onClick={logout}
-                  className="flex items-center gap-1 text-left text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                  className="flex items-center gap-1 text-left text-[11px] text-faint hover:text-muted"
                 >
                   <Icon name="logout" size={11} />
                   Sign out

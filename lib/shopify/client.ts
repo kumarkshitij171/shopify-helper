@@ -105,12 +105,15 @@ export type ShopifyCheckout = {
   shipping_address?: ShopifyAddress | null;
   billing_address?: ShopifyAddress | null;
   customer?: {
+    id?: number;
     first_name?: string | null;
     last_name?: string | null;
     email?: string | null;
+    phone?: string | null;
     orders_count?: number;
     total_spent?: string;
     state?: string;
+    verified_email?: boolean;
   } | null;
   created_at: string;
   updated_at?: string;
@@ -310,4 +313,23 @@ export async function fetchCheckouts(
     nextPageInfo: next,
     prevPageInfo: prev,
   };
+}
+
+export async function fetchAllCheckouts(
+  shop: string,
+  accessToken: string,
+  cap = 5000,
+): Promise<ShopifyCheckout[]> {
+  const all: ShopifyCheckout[] = [];
+  let pageInfo: string | undefined;
+  for (let i = 0; i < 40 && all.length < cap; i++) {
+    const page = await fetchCheckouts(shop, accessToken, {
+      limit: 250,
+      pageInfo,
+    });
+    all.push(...page.items);
+    if (!page.nextPageInfo) break;
+    pageInfo = page.nextPageInfo;
+  }
+  return all;
 }

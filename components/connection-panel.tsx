@@ -8,15 +8,15 @@ import Spinner from "@/components/spinner";
 import { Icon } from "@/components/ui";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-black/10 bg-white px-3.5 text-sm text-black outline-none transition-colors placeholder:text-zinc-400 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-50";
+  "h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-sage focus:ring-2 focus:ring-sage/20";
 
 const primaryBtn =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-sage px-5 text-sm font-semibold text-canvas transition-colors hover:opacity-90 disabled:opacity-60";
 
-const fieldLabel = "text-xs font-medium text-zinc-600 dark:text-zinc-300";
+const fieldLabel = "text-xs font-medium text-muted";
 
 const codeClass =
-  "rounded bg-black/5 px-1 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-white/10 dark:text-zinc-200";
+  "rounded bg-surface-muted px-1 py-0.5 font-mono text-[11px] text-muted";
 
 type RevealedPayload = {
   shop: string;
@@ -239,13 +239,13 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-600 dark:text-emerald-400">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-sage">
           Marketplace
         </span>
-        <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
           Connection
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           {!session
             ? "Sign in with Google to connect a Shopify store."
             : !token
@@ -255,7 +255,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
       </header>
 
       {authError === "email_not_allowed" && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/[0.07] px-4 py-3 text-sm text-red-600 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/7 px-4 py-3 text-sm text-red-600 dark:text-red-400">
           <span className="mt-0.5 shrink-0">
             <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></>} size={16} />
           </span>
@@ -267,7 +267,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
       )}
 
       {!session && (
-        <div className="rounded-3xl border border-black/8 bg-white dark:border-white/12 dark:bg-zinc-950">
+        <div className="rounded-3xl border border-line bg-surface">
           <div className="flex flex-col gap-7 p-8 sm:p-10">
             <div className="flex flex-col gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -277,10 +277,10 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 className="h-14 w-14 object-contain"
               />
               <div className="flex max-w-lg flex-col gap-2.5">
-                <h2 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl dark:text-zinc-50">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                   Connect your Shopify store
                 </h2>
-                <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="text-sm leading-relaxed text-muted">
                   Link a store to browse its products, customers, orders, and
                   carts in one place. Credentials are encrypted at rest and
                   never leave your vault.
@@ -288,7 +288,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
               </div>
               <a
                 href="/api/auth/google"
-                className="inline-flex h-11 w-fit items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-6 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:bg-zinc-50 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                className="inline-flex h-11 w-fit items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-6 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-surface-muted"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z" />
@@ -300,7 +300,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 border-t border-black/6 pt-6 sm:grid-cols-3 dark:border-white/8">
+            <div className="grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-3">
               {[
                 {
                   title: "Encrypted vault",
@@ -320,15 +320,15 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
               ].map((f) => (
                 <div
                   key={f.title}
-                  className="flex flex-col gap-1.5 rounded-2xl border border-black/6 bg-zinc-50/70 p-4 dark:border-white/8 dark:bg-white/[0.03]"
+                  className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface-muted p-4"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage-soft text-sage">
                     <Icon path={f.path} size={16} />
                   </span>
-                  <span className="mt-1 text-sm font-medium text-black dark:text-zinc-50">
+                  <span className="mt-1 text-sm font-medium text-ink">
                     {f.title}
                   </span>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="text-xs text-muted">
                     {f.desc}
                   </span>
                 </div>
@@ -340,17 +340,17 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
 
       {session && !token && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="flex flex-col gap-5 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
+          <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6">
             <div className="flex flex-col gap-1">
-              <h2 className="text-base font-semibold text-black dark:text-zinc-50">
+              <h2 className="font-display text-base font-semibold text-ink">
                 Connect a store
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-muted">
                 Choose how you want to link your Shopify store.
               </p>
             </div>
 
-            <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+            <div className="flex gap-1 rounded-full bg-surface-muted p-1">
               {(
                 [
                   { key: "oauth", label: "Connect with Shopify" },
@@ -363,8 +363,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                   onClick={() => setMode(t.key)}
                   className={`h-9 flex-1 rounded-full text-sm font-medium transition-colors ${
                     mode === t.key
-                      ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                      : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      ? "bg-surface text-ink shadow-sm"
+                      : "text-muted hover:text-ink"
                   }`}
                 >
                   {t.label}
@@ -377,7 +377,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 <label className="flex flex-col gap-1.5">
                   <span className={fieldLabel}>Shop URL</span>
                   <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
                       <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>} size={16} />
                     </span>
                     <input
@@ -406,7 +406,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                           key={q.label}
                           type="button"
                           onClick={() => setSelected([...q.value])}
-                          className="rounded-full px-2 py-0.5 text-[11px] font-medium text-zinc-500 transition-colors hover:bg-black/5 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                          className="rounded-full px-2 py-0.5 text-[11px] font-medium text-muted transition-colors hover:bg-surface-muted hover:text-ink"
                         >
                           {q.label}
                         </button>
@@ -421,35 +421,33 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     >
                       <span
                         className={
-                          selected.length === 0
-                            ? "text-zinc-400"
-                            : "text-black dark:text-zinc-50"
+                          selected.length === 0 ? "text-faint" : "text-ink"
                         }
                       >
                         {scopeSummary}
                       </span>
                       <span
-                        className={`text-zinc-400 transition-transform ${scopeOpen ? "rotate-180" : ""}`}
+                        className={`text-faint transition-transform ${scopeOpen ? "rotate-180" : ""}`}
                       >
                         <Icon path={<path d="m6 9 6 6 6-6" />} size={16} />
                       </span>
                     </button>
                     {scopeOpen && (
-                      <div className="absolute z-30 mt-1.5 max-h-72 w-full overflow-y-auto rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-zinc-900">
+                      <div className="absolute z-30 mt-1.5 max-h-72 w-full overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-xl">
                         {AVAILABLE_SCOPES.map((s) => {
                           const on = selected.includes(s.value);
                           return (
                             <label
                               key={s.value}
-                              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm hover:bg-surface-muted"
                             >
                               <input
                                 type="checkbox"
                                 checked={on}
                                 onChange={() => toggleScope(s.value)}
-                                className="h-4 w-4 accent-emerald-500"
+                                className="h-4 w-4 accent-sage"
                               />
-                              <span className="text-zinc-800 dark:text-zinc-200">
+                              <span className="text-ink">
                                 {s.label}
                               </span>
                               <code className={`ml-auto ${codeClass}`}>
@@ -476,7 +474,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
 
             {mode === "payload" && (
               <>
-                <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+                <div className="flex gap-1 rounded-full bg-surface-muted p-1">
                   {(
                     [
                       { key: "json", label: "Paste JSON" },
@@ -489,8 +487,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                       onClick={() => setPayloadInput(t.key)}
                       className={`h-8 flex-1 rounded-full text-xs font-medium transition-colors ${
                         payloadInput === t.key
-                          ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                          : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                          ? "bg-surface text-ink shadow-sm"
+                          : "text-muted hover:text-ink"
                       }`}
                     >
                       {t.label}
@@ -498,8 +496,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                   ))}
                 </div>
 
-                <div className="flex items-start gap-2 rounded-xl bg-emerald-500/[0.06] px-3 py-2.5 text-xs leading-relaxed text-zinc-600 ring-1 ring-inset ring-emerald-500/15 dark:text-zinc-300">
-                  <span className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-start gap-2 rounded-xl bg-sage-soft px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-inset ring-sage/20">
+                  <span className="mt-0.5 shrink-0 text-sage">
                     <Icon path={<><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></>} size={14} />
                   </span>
                   <span>
@@ -523,7 +521,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                       rows={9}
                       spellCheck={false}
                       placeholder={`{\n  "shop": "my-store.myshopify.com",\n  "access_token": "shpat_...",\n  "expires_at": 1783944869,\n  "refresh_token": "shprt_...",\n  "refresh_token_expires_at": 1791717269\n}`}
-                      className="rounded-xl border border-black/10 bg-white px-3.5 py-2.5 font-mono text-xs text-black outline-none transition-colors placeholder:text-zinc-400 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-50"
+                      className="rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-xs text-ink outline-none transition-colors placeholder:text-faint focus:border-sage focus:ring-2 focus:ring-sage/20"
                     />
                   </label>
                 ) : (
@@ -594,13 +592,13 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 className={`flex items-center justify-between gap-4 rounded-2xl border p-6 ${
                   needsAction
                     ? "border-amber-500/40 bg-amber-500/5"
-                    : "border-emerald-500/30 bg-emerald-500/5"
+                    : "border-sage/30 bg-sage-soft"
                 }`}
               >
                 <div className="flex items-center gap-4">
                   <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white ${
-                      needsAction ? "bg-amber-500" : "bg-emerald-500"
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-canvas ${
+                      needsAction ? "bg-amber-500" : "bg-sage"
                     }`}
                   >
                     <Icon path={<><path d="M3 3h18v4H3zM4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M9 12h6" /></>} size={22} />
@@ -610,24 +608,24 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                       className={`flex items-center gap-1.5 text-xs font-medium ${
                         needsAction
                           ? "text-amber-700 dark:text-amber-400"
-                          : "text-emerald-700 dark:text-emerald-400"
+                          : "text-sage"
                       }`}
                     >
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          needsAction ? "bg-amber-500" : "bg-emerald-500"
+                          needsAction ? "bg-amber-500" : "bg-sage"
                         }`}
                       />
                       {needsAction ? "Needs attention" : "Connected"}
                       {token.source && (
-                        <span className="ml-1 rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-white/10 dark:text-zinc-400">
+                        <span className="ml-1 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-muted">
                           {token.source === "oauth"
                             ? "via OAuth"
                             : "via provided token"}
                         </span>
                       )}
                     </span>
-                    <span className="text-xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                    <span className="font-display text-xl font-semibold tracking-tight text-ink">
                       {token.shop}
                     </span>
                   </div>
@@ -671,8 +669,8 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 </button>
               ) : (
                 token.has_refresh_token ? (
-                  <div className="flex flex-col gap-2.5 rounded-xl border border-black/8 bg-white/60 p-4 dark:border-white/12 dark:bg-zinc-950/60">
-                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                  <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface/60 p-4">
+                    <span className="text-xs font-medium text-muted">
                       Provide the issuing app&apos;s API credentials to refresh:
                     </span>
                     <input
@@ -717,16 +715,16 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
             </div>
           )}
 
-          <div className="flex flex-col gap-3 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-center gap-2">
-              <span className="text-zinc-400">
+              <span className="text-faint">
                 <Icon path={<><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></>} size={16} />
               </span>
-              <h2 className="text-sm font-semibold text-black dark:text-zinc-50">
+              <h2 className="font-display text-sm font-semibold text-ink">
                 Granted scopes
               </h2>
               {token.scopes && token.scopes.length > 0 && (
-                <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-500 dark:bg-white/10 dark:text-zinc-400">
+                <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted">
                   {token.scopes.length}
                 </span>
               )}
@@ -739,7 +737,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     <span
                       key={handle}
                       title={known?.label ?? handle}
-                      className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-400"
+                      className="inline-flex items-center rounded-full bg-sage-soft px-2.5 py-1 font-mono text-xs font-medium text-sage ring-1 ring-inset ring-sage/25"
                     >
                       {handle}
                     </span>
@@ -747,14 +745,14 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 })}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-muted">
                 No scopes reported for this token.
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">
               Browse data
             </span>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -768,10 +766,10 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="group flex items-center justify-between gap-2 rounded-xl border border-black/8 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:border-emerald-500/40 hover:text-emerald-700 dark:border-white/12 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:text-emerald-400"
+                  className="group flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-medium text-muted transition-colors hover:border-sage/40 hover:text-sage"
                 >
                   {l.label}
-                  <span className="text-zinc-300 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:text-zinc-600 dark:group-hover:text-emerald-400">
+                  <span className="text-faint transition-all group-hover:translate-x-0.5 group-hover:text-sage">
                     <Icon path={<path d="m9 18 6-6-6-6" />} size={15} />
                   </span>
                 </Link>
@@ -779,20 +777,20 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-2xl border border-black/8 bg-white p-6 dark:border-white/12 dark:bg-zinc-950">
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => setTokenOpen((o) => !o)}
                 aria-expanded={tokenOpen}
-                className="flex items-center gap-2.5 text-base font-semibold text-black dark:text-zinc-50"
+                className="flex items-center gap-2.5 font-display text-base font-semibold text-ink"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-muted text-muted">
                   <Icon path={<><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>} size={15} />
                 </span>
                 Token vault
                 <span
-                  className={`text-zinc-400 transition-transform ${tokenOpen ? "rotate-90" : ""}`}
+                  className={`text-faint transition-transform ${tokenOpen ? "rotate-90" : ""}`}
                 >
                   <Icon path={<path d="m9 18 6-6-6-6" />} size={15} />
                 </span>
@@ -800,7 +798,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
               <button
                 onClick={() => refresh()}
                 disabled={busy !== null}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 px-4 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-50 dark:border-white/18 dark:hover:bg-white/6"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-50"
               >
                 <span className={busy === "refresh" ? "animate-spin" : ""}>
                   <Icon path={<><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M3 21v-5h5" /></>} size={14} />
@@ -818,12 +816,12 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                   ].map((row) => (
                     <div
                       key={row.label}
-                      className="flex flex-col gap-0.5 rounded-xl border border-black/6 bg-zinc-50/70 px-4 py-3 dark:border-white/8 dark:bg-white/[0.03]"
+                      className="flex flex-col gap-0.5 rounded-xl border border-line bg-surface-muted px-4 py-3"
                     >
-                      <span className="text-[11px] uppercase tracking-wide text-zinc-400">
+                      <span className="text-[11px] uppercase tracking-wide text-faint">
                         {row.label}
                       </span>
-                      <span className="text-sm font-medium tabular-nums text-black dark:text-zinc-50">
+                      <span className="text-sm font-medium tabular-nums text-ink">
                         {row.value}
                       </span>
                     </div>
@@ -833,12 +831,12 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                 {revealed ? (
                   <div className="flex flex-col gap-2">
                     <div className="relative">
-                      <pre className="overflow-x-auto rounded-xl border border-black/8 bg-zinc-950 p-4 font-mono text-xs text-zinc-100 dark:border-white/10">
+                      <pre className="overflow-x-auto rounded-xl border border-line bg-ink p-4 font-mono text-xs text-canvas">
                         {JSON.stringify(revealed, null, 2)}
                       </pre>
                       <button
                         onClick={copyPayload}
-                        className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-md border border-black/12 dark:border-white/18 bg-white dark:bg-black px-2.5 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                        className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-muted hover:bg-surface-muted"
                       >
                         {copied ? (
                           <>
@@ -878,15 +876,15 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                     </div>
                     <button
                       onClick={hide}
-                      className="w-fit text-xs text-zinc-500 dark:text-zinc-400 underline"
+                      className="w-fit text-xs text-muted underline"
                     >
                       Hide secrets
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-3 rounded-xl border border-black/8 bg-zinc-50 p-4 dark:border-white/12 dark:bg-zinc-900/40">
-                    <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                      <span className="text-zinc-400">
+                  <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface-muted p-4">
+                    <div className="flex items-center gap-2 text-sm text-muted">
+                      <span className="text-faint">
                         <Icon path={<><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>} size={15} />
                       </span>
                       Enter the vault password to reveal the access &amp; refresh
@@ -904,7 +902,7 @@ export default function ConnectionPanel({ authError }: { authError?: string }) {
                       <button
                         onClick={reveal}
                         disabled={revealing || !password}
-                        className="h-10 shrink-0 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                        className="h-10 shrink-0 rounded-full bg-sage px-5 text-sm font-semibold text-canvas transition-colors hover:opacity-90 disabled:opacity-50"
                       >
                         {revealing ? "Revealing…" : "Reveal"}
                       </button>
@@ -962,17 +960,17 @@ function ConnectGuide({
   const guide = GUIDE[mode];
 
   return (
-    <aside className="flex h-fit flex-col gap-5 rounded-2xl border border-black/8 bg-white p-5 lg:sticky lg:top-8 dark:border-white/12 dark:bg-zinc-950">
+    <aside className="flex h-fit flex-col gap-5 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-8">
       <div className="flex flex-col gap-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-sage">
           Setup guide
         </span>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+        <span className="text-sm text-muted">
           {guide.tagline}
         </span>
       </div>
 
-      <div className="flex gap-1 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+      <div className="flex gap-1 rounded-full bg-surface-muted p-1">
         {(["oauth", "payload"] as const).map((m) => (
           <button
             key={m}
@@ -980,8 +978,8 @@ function ConnectGuide({
             onClick={() => onModeChange(m)}
             className={`h-7 flex-1 rounded-full text-xs font-medium transition-colors ${
               mode === m
-                ? "bg-white text-black shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-surface text-ink shadow-sm"
+                : "text-muted hover:text-ink"
             }`}
           >
             {GUIDE[m].label}
@@ -995,17 +993,17 @@ function ConnectGuide({
           return (
             <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
               {!last && (
-                <span className="absolute left-3 top-7 bottom-1 w-px -translate-x-1/2 bg-emerald-500/25" />
+                <span className="absolute left-3 top-7 bottom-1 w-px -translate-x-1/2 bg-sage/25" />
               )}
-              <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-semibold text-white">
+              <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-[11px] font-semibold text-canvas">
                 {i + 1}
               </span>
               <div className="flex flex-col gap-0.5 pt-0.5">
-                <span className="text-sm font-medium text-black dark:text-zinc-50">
+                <span className="text-sm font-medium text-ink">
                   {step.title}
                 </span>
                 {step.desc && (
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="text-xs text-muted">
                     {step.desc}
                   </span>
                 )}

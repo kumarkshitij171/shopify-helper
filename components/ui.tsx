@@ -54,7 +54,7 @@ export function Avatar({
         : "h-10 w-10 text-sm";
   return (
     <div
-      className={`${dims} shrink-0 rounded-full bg-emerald-500 flex items-center justify-center font-semibold text-white`}
+      className={`${dims} shrink-0 rounded-full bg-sage flex items-center justify-center font-semibold text-canvas`}
     >
       {label}
     </div>
@@ -64,14 +64,12 @@ export function Avatar({
 export type Tone = "green" | "amber" | "red" | "blue" | "zinc" | "violet";
 
 const TONE_STYLES: Record<Tone, string> = {
-  green:
-    "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 ring-emerald-500/30",
+  green: "bg-sage-soft text-sage ring-sage/25",
   amber: "bg-amber-500/12 text-amber-700 dark:text-amber-400 ring-amber-500/30",
   red: "bg-red-500/12 text-red-600 dark:text-red-400 ring-red-500/30",
-  blue: "bg-blue-500/12 text-blue-700 dark:text-blue-400 ring-blue-500/30",
-  violet:
-    "bg-violet-500/12 text-violet-700 dark:text-violet-400 ring-violet-500/30",
-  zinc: "bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 ring-zinc-500/30",
+  blue: "bg-lav-soft text-lav ring-lav/25",
+  violet: "bg-lav-soft text-lav ring-lav/25",
+  zinc: "bg-surface-muted text-muted ring-line-strong",
 };
 
 export function StatusPill({
@@ -104,17 +102,17 @@ export function StatTiles({ stats }: { stats: Stat[] }) {
       {stats.map((s, i) => (
         <div
           key={i}
-          className="rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-zinc-950 p-4"
+          className="rounded-2xl border border-line bg-surface p-4"
         >
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-muted">
               {s.icon}
               <span className="text-xs font-medium">{s.label}</span>
             </div>
-            <span className="text-2xl font-semibold tracking-tight tabular-nums text-black dark:text-zinc-50">
+            <span className="font-display text-3xl tracking-tight tabular-nums text-ink">
               {s.value}
             </span>
-            {s.hint && <span className="text-xs text-zinc-400">{s.hint}</span>}
+            {s.hint && <span className="text-xs text-faint">{s.hint}</span>}
           </div>
         </div>
       ))}
@@ -175,14 +173,14 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-black/8 dark:border-white/12 bg-white dark:bg-zinc-950 shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-black/8 dark:border-white/10 px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div className="min-w-0 flex-1">{title}</div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-black/5 dark:text-zinc-400 dark:hover:bg-white/10"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-ink"
           >
             <Icon path={<path d="M18 6 6 18M6 6l12 12" />} size={18} />
           </button>
@@ -250,7 +248,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-col items-center justify-between gap-3 pt-1 sm:flex-row">
-      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+      <span className="text-xs text-muted">
         Showing <span className="tabular-nums">{start + 1}</span>–
         <span className="tabular-nums">{end}</span> of{" "}
         <span className="tabular-nums">{total}</span>
@@ -259,14 +257,14 @@ export function Pagination({
         <button
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
-          className={`${btn} text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/10`}
+          className={`${btn} text-muted hover:bg-surface-muted hover:text-ink`}
           aria-label="Previous page"
         >
           <Icon path={<path d="m15 18-6-6 6-6" />} size={16} />
         </button>
         {pageWindow(page, totalPages).map((p, i) =>
           p === "…" ? (
-            <span key={`e${i}`} className="px-1 text-sm text-zinc-400">
+            <span key={`e${i}`} className="px-1 text-sm text-faint">
               …
             </span>
           ) : (
@@ -275,8 +273,8 @@ export function Pagination({
               onClick={() => onChange(p)}
               className={`${btn} ${
                 p === page
-                  ? "bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/30 dark:text-emerald-400"
-                  : "text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/10"
+                  ? "bg-sage-soft text-sage ring-1 ring-inset ring-sage/30"
+                  : "text-muted hover:bg-surface-muted hover:text-ink"
               }`}
             >
               {p}
@@ -286,7 +284,7 @@ export function Pagination({
         <button
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
-          className={`${btn} text-zinc-600 hover:bg-black/5 dark:text-zinc-300 dark:hover:bg-white/10`}
+          className={`${btn} text-muted hover:bg-surface-muted hover:text-ink`}
           aria-label="Next page"
         >
           <Icon path={<path d="m9 18 6-6-6-6" />} size={16} />
@@ -304,15 +302,13 @@ export function LineItemsTable({
   currency?: string;
 }) {
   if (items.length === 0) {
-    return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">No line items.</p>
-    );
+    return <p className="text-sm text-muted">No line items.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-xl border border-black/8 bg-white dark:border-white/10 dark:bg-zinc-950">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-black/8 text-left text-xs uppercase tracking-wide text-zinc-500 dark:border-white/10 dark:text-zinc-400">
+          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-faint">
             <th className="px-3 py-2 font-medium">Product</th>
             <th className="px-3 py-2 font-medium">SKU</th>
             <th className="px-3 py-2 font-medium">Vendor</th>
@@ -325,32 +321,23 @@ export function LineItemsTable({
           {items.map((li, i) => (
             <tr
               key={i}
-              className="border-b border-black/5 last:border-0 dark:border-white/5"
+              className="border-b border-line/60 last:border-0"
             >
               <td className="px-3 py-2">
-                <div className="text-zinc-800 dark:text-zinc-200">
-                  {li.title}
-                </div>
+                <div className="text-ink">{li.title}</div>
                 {li.variant_title && (
-                  <div className="text-xs text-zinc-400">{li.variant_title}</div>
+                  <div className="text-xs text-faint">{li.variant_title}</div>
                 )}
               </td>
-              <td className="px-3 py-2 text-zinc-500 dark:text-zinc-400">
-                {li.sku || "—"}
-              </td>
-              <td className="px-3 py-2 text-zinc-500 dark:text-zinc-400">
-                {li.vendor || "—"}
-              </td>
-              <td className="px-3 py-2 text-right text-zinc-800 dark:text-zinc-200">
-                {li.quantity}
-              </td>
-              <td className="px-3 py-2 text-right text-zinc-800 dark:text-zinc-200">
+              <td className="px-3 py-2 text-muted">{li.sku || "—"}</td>
+              <td className="px-3 py-2 text-muted">{li.vendor || "—"}</td>
+              <td className="px-3 py-2 text-right text-ink">{li.quantity}</td>
+              <td className="px-3 py-2 text-right text-ink">
                 {formatMoney(li.price ?? li.variant_price, currency)}
               </td>
-              <td className="px-3 py-2 text-right font-medium text-zinc-900 dark:text-zinc-50">
+              <td className="px-3 py-2 text-right font-medium text-ink">
                 {formatMoney(
-                  li.line_price ??
-                    (Number(li.price) * li.quantity).toFixed(2),
+                  li.line_price ?? (Number(li.price) * li.quantity).toFixed(2),
                   currency,
                 )}
               </td>

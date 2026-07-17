@@ -54,9 +54,9 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex flex-col overflow-hidden rounded-2xl border border-black/8 dark:border-white/12 bg-white dark:bg-zinc-950 text-left transition-shadow hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/40"
+        className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left transition-shadow hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/40"
       >
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-surface-muted">
           {product.image?.src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -65,7 +65,7 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <span className="text-xs text-zinc-400">No image</span>
+            <span className="text-xs text-faint">No image</span>
           )}
           <div className="absolute left-2 top-2">
             <StatusPill tone={STATUS_TONE[product.status?.toLowerCase()] ?? "zinc"}>
@@ -80,18 +80,18 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
         </div>
 
         <div className="flex flex-1 flex-col gap-1 p-3">
-          <span className="line-clamp-2 text-sm font-medium text-black dark:text-zinc-50">
+          <span className="font-display line-clamp-2 text-sm font-medium text-ink">
             {product.title}
           </span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs text-muted">
             {product.vendor || product.product_type || "—"}
           </span>
           <div className="mt-auto flex items-end justify-between pt-1">
-            <span className="text-sm font-semibold text-black dark:text-zinc-50">
+            <span className="font-display text-sm font-semibold text-ink">
               {priceRange(variants)}
             </span>
             {variants.length > 0 && (
-              <span className="text-[11px] text-zinc-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+              <span className="text-[11px] text-faint group-hover:text-sage">
                 {variants.length} variant{variants.length > 1 ? "s" : ""} →
               </span>
             )}
@@ -104,7 +104,7 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
         onClose={() => setOpen(false)}
         title={
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold text-black dark:text-zinc-50">
+            <span className="font-display truncate text-sm font-semibold text-ink">
               {product.title}
             </span>
             <StatusPill tone={STATUS_TONE[product.status?.toLowerCase()] ?? "zinc"}>
@@ -115,7 +115,7 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
       >
         <div className="flex flex-col gap-4">
           <div className="flex gap-4">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-900">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-muted">
               {product.image?.src ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -124,36 +124,36 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="text-[10px] text-zinc-400">No image</span>
+                <span className="text-[10px] text-faint">No image</span>
               )}
             </div>
             <dl className="flex flex-col gap-1 text-sm">
               <div className="flex gap-2">
-                <dt className="text-zinc-400">Vendor</dt>
-                <dd className="text-zinc-800 dark:text-zinc-200">
+                <dt className="text-faint">Vendor</dt>
+                <dd className="text-ink">
                   {product.vendor || "—"}
                 </dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-zinc-400">Type</dt>
-                <dd className="text-zinc-800 dark:text-zinc-200">
+                <dt className="text-faint">Type</dt>
+                <dd className="text-ink">
                   {product.product_type || "—"}
                 </dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-zinc-400">Price</dt>
-                <dd className="font-medium text-black dark:text-zinc-50">
+                <dt className="text-faint">Price</dt>
+                <dd className="font-medium text-ink">
                   {priceRange(variants)}
                 </dd>
               </div>
               {inventory !== null && (
                 <div className="flex gap-2">
-                  <dt className="text-zinc-400">Stock</dt>
+                  <dt className="text-faint">Stock</dt>
                   <dd
                     className={
                       soldOut
                         ? "text-red-500 dark:text-red-400"
-                        : "text-zinc-800 dark:text-zinc-200"
+                        : "text-ink"
                     }
                   >
                     {inventory} in stock
@@ -164,7 +164,7 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
           </div>
 
           {variants.length > 0 && (
-            <div className="flex flex-col divide-y divide-black/6 dark:divide-white/10 rounded-xl border border-black/8 dark:border-white/12">
+            <div className="flex flex-col divide-y divide-line rounded-xl border border-line">
               {variants.map((v) => {
                 const outOfStock =
                   typeof v.inventory_quantity === "number" &&
@@ -178,19 +178,19 @@ function ProductCard({ product }: { product: ShopifyProduct }) {
                     className="flex flex-col gap-1 px-3 py-2.5 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">
+                      <span className="truncate font-medium text-ink">
                         {variantOptionLabel(v)}
                       </span>
-                      <span className="shrink-0 text-zinc-800 dark:text-zinc-200">
+                      <span className="shrink-0 text-ink">
                         {formatMoney(v.price)}
                         {discounted && (
-                          <span className="ml-1.5 text-zinc-400 line-through">
+                          <span className="ml-1.5 text-faint line-through">
                             {formatMoney(v.compare_at_price)}
                           </span>
                         )}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted">
                       <span className="truncate">{v.sku || "no SKU"}</span>
                       <span
                         className={
@@ -239,7 +239,7 @@ function ProductToolbar({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative sm:max-w-xs sm:flex-1">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
           <Icon path={<><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></>} />
         </span>
         <input
@@ -247,7 +247,7 @@ function ProductToolbar({
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Search all products, vendors, SKUs…"
-          className="h-9 w-full rounded-full border border-black/12 dark:border-white/18 bg-white dark:bg-zinc-950 pl-9 pr-4 text-sm text-black dark:text-zinc-50 placeholder:text-zinc-400 outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20"
+          className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-sm text-ink placeholder:text-faint outline-none focus:border-sage focus:ring-2 focus:ring-sage/20"
         />
       </div>
 
@@ -261,8 +261,8 @@ function ProductToolbar({
               onClick={() => onStatus(s)}
               className={`h-8 rounded-full px-3 text-xs font-medium capitalize transition-colors ${
                 active
-                  ? "bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/30 dark:text-emerald-400"
-                  : "text-zinc-600 hover:bg-black/4 dark:text-zinc-400 dark:hover:bg-white/6"
+                  ? "bg-sage-soft text-sage ring-1 ring-inset ring-sage/30"
+                  : "text-muted hover:bg-surface-muted"
               }`}
             >
               {s}

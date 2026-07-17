@@ -35,43 +35,43 @@ function DraftRow({ draft }: { draft: ShopifyDraftOrder }) {
   const items = draft.line_items ?? [];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/8 bg-white dark:border-white/10 dark:bg-zinc-950">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-900/50"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-muted"
       >
         <span
-          className={`shrink-0 text-zinc-400 transition-transform ${open ? "rotate-90" : ""}`}
+          className={`shrink-0 text-faint transition-transform ${open ? "rotate-90" : ""}`}
         >
           <Icon path={<path d="m9 18 6-6-6-6" />} size={16} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-semibold text-black dark:text-zinc-50">
+            <span className="font-mono text-sm font-semibold text-ink">
               {draft.name}
             </span>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-faint">
               {relativeDate(draft.created_at)}
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <StatusPill tone={status.tone}>{status.label}</StatusPill>
-            <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="truncate text-xs text-muted">
               {items.length > 0 &&
                 `${items.length} item${items.length === 1 ? "" : "s"} · `}
               {customerLabel(draft)}
             </span>
           </div>
         </div>
-        <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-black dark:text-zinc-50">
+        <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-ink">
           {formatMoney(draft.total_price, draft.currency)}
         </div>
       </button>
 
       {open && (
-        <div className="flex flex-col gap-4 border-t border-black/8 bg-zinc-50/60 px-4 py-4 dark:border-white/10 dark:bg-zinc-900/30">
+        <div className="flex flex-col gap-4 border-t border-line bg-surface-muted px-4 py-4">
           <div>
-            <h3 className="mb-2 text-xs uppercase tracking-wide text-zinc-400">
+            <h3 className="mb-2 text-xs uppercase tracking-wide text-faint">
               Products ({items.length})
             </h3>
             <LineItemsTable items={items} currency={draft.currency} />
@@ -83,8 +83,8 @@ function DraftRow({ draft }: { draft: ShopifyDraftOrder }) {
               { label: "Total", value: draft.total_price },
             ].map((r) => (
               <div key={r.label} className="contents">
-                <dt className="text-zinc-500 dark:text-zinc-400">{r.label}</dt>
-                <dd className="text-right tabular-nums text-zinc-800 dark:text-zinc-200">
+                <dt className="text-muted">{r.label}</dt>
+                <dd className="text-right tabular-nums text-ink">
                   {formatMoney(r.value, draft.currency)}
                 </dd>
               </div>
@@ -95,7 +95,7 @@ function DraftRow({ draft }: { draft: ShopifyDraftOrder }) {
               href={draft.invoice_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-fit text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+              className="w-fit text-sm font-medium text-sage hover:underline"
             >
               Open invoice →
             </a>

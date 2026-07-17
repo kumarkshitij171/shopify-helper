@@ -3,24 +3,78 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f7f4ec;
+  --surface: #ffffff;
+  --surface-muted: #eeeae0;
+  --ink: #1d1b16;
+  --muted: #6e6a61;
+  --faint: #9c978c;
+  --line: #e6e1d5;
+  --line-strong: #d3cdbe;
+  --sage: #4c6a54;
+  --sage-soft: #e4edda;
+  --lav: #6c5aa6;
+  --lav-soft: #ebe4f8;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --canvas: #100f0d;
+  --surface: #1c1b17;
+  --surface-muted: #262420;
+  --ink: #f5f2e9;
+  --muted: #a8a397;
+  --faint: #6f6b60;
+  --line: #332f28;
+  --line-strong: #46413a;
+  --sage: #a6c28f;
+  --sage-soft: #2a3420;
+  --lav: #cbbcf0;
+  --lav-soft: #2e2848;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-lav: var(--lav);
+  --color-lav-soft: var(--lav-soft);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--sage) 24%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }

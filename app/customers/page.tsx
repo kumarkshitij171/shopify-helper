@@ -33,48 +33,48 @@ function CustomerCard({ customer }: { customer: ShopifyCustomer }) {
   const address = formatAddress(customer.default_address);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-black/8 dark:border-white/10 bg-white dark:bg-zinc-950 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
         <Avatar label={initials(customer.first_name, customer.last_name) || "?"} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold text-black dark:text-zinc-50">
+            <span className="truncate text-sm font-semibold text-ink">
               {name}
             </span>
             {customer.orders_count > 1 && (
               <StatusPill tone="violet">Repeat</StatusPill>
             )}
           </div>
-          <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="block truncate text-xs text-muted">
             {customer.email || "no email"}
           </span>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-sm font-semibold tabular-nums text-black dark:text-zinc-50">
+          <div className="text-sm font-semibold tabular-nums text-ink">
             {formatMoney(customer.total_spent)}
           </div>
-          <div className="text-[11px] text-zinc-400">
+          <div className="text-[11px] text-faint">
             {customer.orders_count} order{customer.orders_count === 1 ? "" : "s"}
           </div>
         </div>
       </div>
 
-      <dl className="grid grid-cols-1 gap-2 border-t border-black/6 dark:border-white/8 pt-3 text-sm sm:grid-cols-2">
-        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
-          <span className="text-zinc-400">
+      <dl className="grid grid-cols-1 gap-2 border-t border-line pt-3 text-sm sm:grid-cols-2">
+        <div className="flex items-center gap-2 text-muted">
+          <span className="text-faint">
             <Icon path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />} />
           </span>
           <span className="truncate">{phone || "—"}</span>
         </div>
-        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
-          <span className="text-zinc-400">
+        <div className="flex items-center gap-2 text-muted">
+          <span className="text-faint">
             <Icon path={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>} />
           </span>
           <span className="truncate">{address || "—"}</span>
         </div>
       </dl>
 
-      <div className="text-[11px] text-zinc-400">
+      <div className="text-[11px] text-faint">
         Customer since {relativeDate(customer.created_at)}
       </div>
     </div>

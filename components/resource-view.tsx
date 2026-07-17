@@ -134,28 +134,28 @@ export default function ResourceView<T>({
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="sticky top-0 z-20 -mx-4 -mt-6 border-b border-black/8 bg-zinc-50/80 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:-mt-8 sm:px-6 dark:border-white/10 dark:bg-black/80">
+      <header className="sticky top-0 z-20 -mx-4 -mt-6 border-b border-line bg-canvas/80 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:-mt-8 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex items-center gap-2.5">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-black sm:text-2xl dark:text-zinc-50">
+              <h1 className="truncate font-display text-2xl tracking-tight text-ink sm:text-3xl">
                 {title}
               </h1>
               {items && (
-                <span className="shrink-0 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-500 dark:bg-white/10 dark:text-zinc-400">
+                <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted">
                   {items.length}
                 </span>
               )}
             </div>
-            <span className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+            <span className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-sage/30 bg-sage-soft px-2.5 py-0.5 text-xs font-medium text-sage">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
               <span className="truncate">{token.shop}</span>
             </span>
           </div>
           <button
             onClick={reload}
             disabled={loading}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-black/12 px-3 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-50 sm:px-4 dark:border-white/18 dark:hover:bg-white/6"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-line px-3 text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-50 sm:px-4"
           >
             <svg
               width="15"
@@ -193,16 +193,14 @@ export default function ResourceView<T>({
       )}
 
       {items && items.length === 0 && !error && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Nothing to show yet.
-        </p>
+        <p className="text-sm text-muted">Nothing to show yet.</p>
       )}
 
       {items && items.length > 0 && render(items)}
 
       {paginated && items && (nextPageInfo || prevPageInfo || pageNum > 1) && (
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-black/8 pt-4 dark:border-white/10">
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
+          <span className="text-xs text-muted">
             Page <span className="tabular-nums">{pageNum}</span>
             {items.length > 0 && (
               <>
@@ -215,7 +213,7 @@ export default function ResourceView<T>({
             <button
               onClick={goPrev}
               disabled={!prevPageInfo || loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 px-3 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-40 dark:border-white/18 dark:hover:bg-white/6"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-40"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m15 18-6-6 6-6" />
@@ -225,7 +223,7 @@ export default function ResourceView<T>({
             <button
               onClick={goNext}
               disabled={!nextPageInfo || loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/12 px-3 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-40 dark:border-white/18 dark:hover:bg-white/6"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-40"
             >
               Next
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -253,26 +251,22 @@ function Prompt({
   steps?: string[];
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-xl border border-black/8 dark:border-white/15 bg-white dark:bg-black p-6">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-3xl border border-line bg-surface p-6">
       <div className="flex flex-col gap-1.5">
         {title && (
-          <h2 className="text-lg font-semibold text-black dark:text-zinc-50">
-            {title}
-          </h2>
+          <h2 className="font-display text-xl text-ink">{title}</h2>
         )}
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{message}</p>
+        <p className="text-sm text-muted">{message}</p>
       </div>
 
       {steps && steps.length > 0 && (
         <ol className="flex flex-col gap-3">
           {steps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-xs font-semibold text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/30">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-soft text-xs font-semibold text-sage ring-1 ring-inset ring-sage/30">
                 {i + 1}
               </span>
-              <span className="pt-0.5 text-sm text-zinc-700 dark:text-zinc-300">
-                {step}
-              </span>
+              <span className="pt-0.5 text-sm text-muted">{step}</span>
             </li>
           ))}
         </ol>
@@ -280,7 +274,7 @@ function Prompt({
 
       <Link
         href={href}
-        className="h-10 inline-flex w-fit items-center justify-center rounded-full bg-foreground px-5 text-sm font-medium text-background hover:bg-[#383838] dark:hover:bg-[#ccc]"
+        className="h-10 inline-flex w-fit items-center justify-center rounded-full bg-ink px-5 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
       >
         {cta}
       </Link>

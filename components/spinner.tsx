@@ -7,7 +7,7 @@ export default function Spinner({
 }) {
   return (
     <div
-      className={`flex items-center justify-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 ${
+      className={`flex items-center justify-center gap-2 text-sm text-muted ${
         className ?? ""
       }`}
     >

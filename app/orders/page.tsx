@@ -47,22 +47,22 @@ function OrderRow({ order }: { order: ShopifyOrder }) {
   const itemCount = items.reduce((n, li) => n + li.quantity, 0);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/8 bg-white dark:border-white/10 dark:bg-zinc-950">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-900/50"
+        className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-muted"
       >
         <span
-          className={`shrink-0 text-zinc-400 transition-transform ${open ? "rotate-90" : ""}`}
+          className={`shrink-0 text-faint transition-transform ${open ? "rotate-90" : ""}`}
         >
           <Icon path={<path d="m9 18 6-6-6-6" />} size={16} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-semibold text-black dark:text-zinc-50">
+            <span className="font-mono text-sm font-semibold text-ink">
               {order.name}
             </span>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-faint">
               {relativeDate(order.created_at)}
             </span>
           </div>
@@ -73,21 +73,21 @@ function OrderRow({ order }: { order: ShopifyOrder }) {
             <StatusPill tone={fulfillmentTone(order.fulfillment_status)}>
               {order.fulfillment_status || "unfulfilled"}
             </StatusPill>
-            <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="truncate text-xs text-muted">
               {itemCount > 0 && `${itemCount} item${itemCount === 1 ? "" : "s"} · `}
               {order.email || "no email"}
             </span>
           </div>
         </div>
-        <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-black dark:text-zinc-50">
+        <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-ink">
           {formatMoney(order.total_price, order.currency)}
         </div>
       </button>
 
       {open && (
-        <div className="flex flex-col gap-4 border-t border-black/8 bg-zinc-50/60 px-4 py-4 dark:border-white/10 dark:bg-zinc-900/30">
+        <div className="flex flex-col gap-4 border-t border-line bg-surface-muted px-4 py-4">
           <div>
-            <h3 className="mb-2 text-xs uppercase tracking-wide text-zinc-400">
+            <h3 className="mb-2 text-xs uppercase tracking-wide text-faint">
               Products ({items.length})
             </h3>
             <LineItemsTable items={items} currency={order.currency} />
@@ -100,8 +100,8 @@ function OrderRow({ order }: { order: ShopifyOrder }) {
               { label: "Total", value: order.total_price },
             ].map((r) => (
               <div key={r.label} className="contents">
-                <dt className="text-zinc-500 dark:text-zinc-400">{r.label}</dt>
-                <dd className="text-right tabular-nums text-zinc-800 dark:text-zinc-200">
+                <dt className="text-muted">{r.label}</dt>
+                <dd className="text-right tabular-nums text-ink">
                   {formatMoney(r.value, order.currency)}
                 </dd>
               </div>

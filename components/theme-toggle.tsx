@@ -45,7 +45,7 @@ export default function ThemeToggle({ collapsed }: { collapsed?: boolean }) {
       onClick={toggle}
       aria-label="Toggle theme"
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className={`flex h-9 items-center gap-2 rounded-lg text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900 ${
+      className={`flex h-9 items-center gap-2 rounded-lg text-sm text-muted transition-colors hover:bg-surface-muted hover:text-ink ${
         collapsed ? "w-9 justify-center" : "w-full px-2.5"
       }`}
     >

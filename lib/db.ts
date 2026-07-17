@@ -10,9 +10,11 @@ export function getPool(): Pool {
     throw new Error("Missing DATABASE_URL in .env.local");
   }
   if (!globalForDb.__pgPool) {
+    const url = new URL(process.env.DATABASE_URL);
+    const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     globalForDb.__pgPool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
+      ssl: isLocal ? false : { rejectUnauthorized: false },
     });
   }
   return globalForDb.__pgPool;
